@@ -1,0 +1,21 @@
+{
+  "name": "zero-plus-staff-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero Plus hotel website and staff attendance portal",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^12.2.0",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0"
+  }
+}

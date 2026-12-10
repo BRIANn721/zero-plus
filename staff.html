@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff Attendance | Zero Plus</title>
+  <meta name="description" content="Zero Plus staff sign-in and attendance portal.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17231f;
+      --cream: #f4f1e8;
+      --paper: #fffdf8;
+      --green: #1f5a46;
+      --green-dark: #153e32;
+      --line: rgba(23, 35, 31, 0.14);
+      --muted: #68736e;
+      --red: #9d4038;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; color: var(--ink); background: var(--cream); font-family: "DM Sans", sans-serif; }
+    button, input, select { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { height: 34px; color: white; background: var(--green-dark); font-size: 12px; }
+    .topbar-inner, .nav, .head, .row-actions, .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .topbar-inner, .nav { height: 100%; }
+    .header { height: 82px; background: var(--paper); border-bottom: 1px solid var(--line); }
+    .brand { font: 700 21px "Manrope", sans-serif; }
+    .brand-mark { margin-right: 8px; color: var(--green); font-size: 28px; }
+    .back-link { color: var(--green); font-size: 14px; font-weight: 700; }
+    main { min-height: calc(100vh - 116px); padding: 48px 0; }
+    .portal { display: grid; grid-template-columns: 0.75fr 1.25fr; max-width: 980px; margin: auto; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 18px 50px #26302c1f; }
+    .intro { min-height: 520px; padding: 54px 40px; color: white; background: linear-gradient(#153e32d9,#153e32d9), url("Zero Plus Gardens Entrance.png") center / cover; }
+    .intro h1, h1, h2 { font-family: "Manrope", sans-serif; letter-spacing: -0.035em; }
+    .intro h1 { font-size: 42px; line-height: 1.05; }
+    .intro p { color: #ffffffc7; line-height: 1.65; }
+    .content { min-width: 0; padding: 38px; }
+    h1 { margin: 0 0 8px; font-size: 32px; }
+    h2 { margin: 0; font-size: 19px; }
+    .subtitle { margin: 0 0 24px; color: var(--muted); line-height: 1.5; }
+    .field { display: grid; gap: 7px; margin: 0 0 14px; }
+    .field label { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .field input, .field select { width: 100%; min-height: 44px; padding: 0 11px; border: 1px solid var(--line); border-radius: 4px; background: white; }
+    .button { min-height: 44px; padding: 0 16px; border: 1px solid var(--green); border-radius: 4px; color: var(--green); background: white; cursor: pointer; font-weight: 700; }
+    .button-primary { width: 100%; color: white; background: var(--green); }
+    .login-secondary { width: 100%; margin-top: 8px; }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-danger { color: var(--red); border-color: #9d403844; }
+    .button:disabled { opacity: .55; cursor: not-allowed; }
+    .login-error, .form-message { min-height: 18px; margin: 8px 0 14px; color: var(--red); font-size: 13px; }
+    .success-message { color: var(--green); }
+    .hidden { display: none !important; }
+    .head { align-items: flex-start; margin-bottom: 22px; }
+    .signed-name { margin: 4px 0; color: var(--green); font-weight: 700; }
+    .section { margin-top: 26px; }
+    .section-title { margin-bottom: 12px; }
+    .card { margin: 12px 0; padding: 16px; border: 1px solid var(--line); background: var(--cream); }
+    .status { margin: 5px 0; font-size: 21px; font-weight: 700; }
+    .status-detail { color: var(--muted); font-size: 13px; }
+    .list { border-top: 1px solid var(--line); }
+    .list-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .list-row strong { display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; text-transform: uppercase; }
+    .request-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .request-info strong, .request-info span { display: block; }
+    .request-info span { margin-top: 4px; color: var(--muted); font-size: 13px; }
+    .row-actions { justify-content: flex-end; gap: 8px; }
+    .toolbar { align-items: flex-end; margin: 10px 0; }
+    .toolbar .field { flex: 1; margin: 0; }
+    .shift-form { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr auto; gap: 8px; align-items: end; margin: 14px 0; }
+    .shift-form .field { min-width: 0; margin: 0; }
+    .shift-form button { min-height: 44px; }
+    .empty { padding: 16px 0; color: var(--muted); font-size: 14px; }
+    @media (max-width: 760px) {
+      .topbar { display: none; }
+      main { min-height: calc(100vh - 82px); padding: 24px 0; }
+      .portal { grid-template-columns: 1fr; }
+      .intro { min-height: 230px; padding: 32px 26px; }
+      .intro h1 { font-size: 34px; }
+      .content { padding: 28px 22px; }
+      .shift-form { grid-template-columns: 1fr 1fr; }
+      .shift-form button { grid-column: 1 / -1; }
+      .list-row { grid-template-columns: 1fr 1fr; }
+      .toolbar, .head { align-items: stretch; flex-direction: column; }
+      .request-row { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="shell topbar-inner"><span>Chuka, Kenya</span><span>Staff attendance portal</span></div></div>
+  <header class="header">
+    <div class="shell nav">
+      <a class="brand" href="index.html"><span class="brand-mark">Z+</span> Zero Plus</a>
+      <a class="back-link" href="index.html">← Back to hotel</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="shell">
+      <div class="portal">
+        <section class="intro">
+          <h1>Staff attendance</h1>
+          <p>Sign in securely, record your workday, and check your upcoming shifts.</p>
+        </section>
+        <section class="content">
+          <div id="loginView">
+            <div id="staffLoginPanel">
+              <h1>Staff login</h1>
+              <p class="subtitle">Sign in with an approved employee ID, or request access.</p>
+              <form id="staffLoginForm">
+                <div class="field"><label for="employeeId">Employee ID</label><input id="employeeId" autocomplete="username" required></div>
+                <div class="field"><label for="staffPin">Staff PIN</label><input id="staffPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" autocomplete="current-password" required></div>
+                <button class="button button-primary" type="submit">Sign in</button>
+                <p class="login-error" id="staffLoginError" role="alert"></p>
+              </form>
+              <button class="back-link" id="showRequestButton" type="button">Request staff access</button>
+              <button class="back-link" id="showManagerButton" type="button" style="float:right">Manager login</button>
+            </div>
+            <div id="requestPanel" class="hidden">
+              <h1>Request access</h1>
+              <p class="subtitle">A manager must approve your account before you can record attendance.</p>
+              <form id="requestForm">
+                <div class="field"><label for="requestName">Full name</label><input id="requestName" autocomplete="name" required></div>
+                <div class="field"><label for="requestEmployeeId">Employee ID</label><input id="requestEmployeeId" autocomplete="username" required></div>
+                <div class="field"><label for="requestPin">Choose a 4–6 digit PIN</label><input id="requestPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" required></div>
+                <button class="button button-primary" type="submit">Send access request</button>
+                <p class="login-error" id="requestError" role="alert"></p>
+              </form>
+              <button class="back-link" id="backToStaffButton" type="button">Back to staff login</button>
+            </div>
+            <div id="managerLoginPanel" class="hidden">
+              <h1>Manager login</h1>
+              <p class="subtitle">Use the manager credentials configured for this portal.</p>
+              <form id="managerLoginForm">
+                <div class="field"><label for="managerId">Manager ID</label><input id="managerId" autocomplete="username" required></div>
+                <div class="field"><label for="managerPassword">Manager password</label><input id="managerPassword" type="password" autocomplete="current-password" required></div>
+                <button class="button button-primary" type="submit">Open manager dashboard</button>
+                <p class="login-error" id="managerLoginError" role="alert"></p>
+              </form>
+              <button class="back-link" id="managerBackButton" type="button">Back to staff login</button>
+            </div>
+          </div>
+
+          <div id="staffView" class="hidden">
+            <div class="head">
+              <div><span class="status-detail">Signed in as</span><p class="signed-name" id="staffName"></p></div>
+              <button class="button button-danger" data-logout type="button">Sign out</button>
+            </div>
+            <div class="card">
+              <div class="status-detail">Today's attendance</div>
+              <div class="status" id="todayStatus">Not checked in</div>
+              <div class="status-detail" id="todayTimes"></div>
+              <button class="button" id="attendanceButton" type="button">Check in</button>
+            </div>
+            <div class="section"><h2 class="section-title">Recent attendance</h2><div class="list" id="attendanceList"></div></div>
+            <div class="section"><h2 class="section-title">Upcoming shifts</h2><div class="list" id="myShiftList"></div></div>
+          </div>
+
+          <div id="managerView" class="hidden">
+            <div class="head">
+              <div><span class="status-detail">Manager dashboard</span><p class="signed-name" id="managerName"></p></div>
+              <button class="button button-danger" data-logout type="button">Sign out</button>
+            </div>
+            <div class="section"><h2 class="section-title">Access requests</h2><div class="list" id="accessRequestList"></div></div>
+            <div class="section">
+              <h2 class="section-title">Monthly attendance report</h2>
+              <div class="toolbar">
+                <div class="field"><label for="attendanceMonth">Report month</label><input id="attendanceMonth" type="month" required></div>
+                <button class="button" id="exportReportButton" type="button">Download CSV</button>
+              </div>
+              <div class="list" id="monthlyReportList"></div>
+            </div>
+            <div class="section">
+              <h2 class="section-title">Schedule a shift</h2>
+              <form class="shift-form" id="shiftForm">
+                <div class="field"><label for="shiftEmployee">Staff member</label><select id="shiftEmployee" required></select></div>
+                <div class="field"><label for="shiftDate">Date</label><input id="shiftDate" type="date" required></div>
+                <div class="field"><label for="shiftStart">Start</label><input id="shiftStart" type="time" required></div>
+                <div class="field"><label for="shiftEnd">End</label><input id="shiftEnd" type="time" required></div>
+                <button class="button button-primary" type="submit">Add shift</button>
+              </form>
+              <p class="form-message" id="shiftMessage" role="status"></p>
+              <div class="list" id="managerShiftList"></div>
+            </div>
+            <div class="section"><h2 class="section-title">Recent attendance</h2><div class="list" id="managerAttendanceList"></div></div>
+          </div>
+          <p class="login-error" id="pageError" role="alert"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const views = { login: $("loginView"), staff: $("staffView"), manager: $("managerView") };
+    let csrfToken = "";
+    let currentUser = null;
+    let lastReport = null;
+
+    async function api(url, options = {}) {
+      const method = options.method || "GET";
+      const headers = { Accept: "application/json", ...(options.headers || {}) };
+      if (options.body !== undefined) {
+        headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(options.body);
+      }
+      if (!["GET", "HEAD"].includes(method) && csrfToken && !url.endsWith("/auth/login") && !url.endsWith("/auth/request-access")) {
+        headers["X-CSRF-Token"] = csrfToken;
+      }
+      const response = await fetch(url, { ...options, method, headers, credentials: "same-origin" });
+      if (response.status === 204) return null;
+      const result = await response.json();
+      if (!response.ok) {
+        const error = new Error(result.error || "The request could not be completed.");
+        error.code = result.code;
+        throw error;
+      }
+      return result;
+    }
+
+    function showView(name) {
+      Object.entries(views).forEach(([key, element]) => element.classList.toggle("hidden", key !== name));
+    }
+
+    function showLoginPanel(name) {
+      $("staffLoginPanel").classList.toggle("hidden", name !== "staff");
+      $("requestPanel").classList.toggle("hidden", name !== "request");
+      $("managerLoginPanel").classList.toggle("hidden", name !== "manager");
+      $("pageError").textContent = "";
+    }
+
+    function displayError(element, error) {
+      element.textContent = error.message || "Something went wrong. Please try again.";
+    }
+
+    function getTime(value) {
+      return value ? new Date(value).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" }) : "—";
+    }
+
+    function localDateLabel(value, options = { weekday: "short", day: "numeric", month: "short" }) {
+      return new Date(`${value}T00:00:00+03:00`).toLocaleDateString("en-KE", options);
+    }
+
+    function appendValue(row, label, value) {
+      const cell = document.createElement("div");
+      const heading = document.createElement("strong");
+      heading.textContent = label;
+      cell.append(heading, document.createTextNode(String(value)));
+      row.appendChild(cell);
+    }
+
+    function showEmpty(container, message) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = message;
+      container.appendChild(empty);
+    }
+
+    $("showRequestButton").addEventListener("click", () => showLoginPanel("request"));
+    $("showManagerButton").addEventListener("click", () => showLoginPanel("manager"));
+    $("backToStaffButton").addEventListener("click", () => showLoginPanel("staff"));
+    $("managerBackButton").addEventListener("click", () => showLoginPanel("staff"));
+
+    $("staffLoginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("staffLoginError").textContent = "";
+      try {
+        const result = await api("/api/auth/login", {
+          method: "POST",
+          body: {
+            role: "staff",
+            employeeId: $("employeeId").value,
+            password: $("staffPin").value
+          }
+        });
+        await acceptSession(result);
+      } catch (error) {
+        displayError($("staffLoginError"), error);
+      }
+    });
+
+    $("requestForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("requestError").textContent = "";
+      try {
+        const result = await api("/api/auth/request-access", {
+          method: "POST",
+          body: {
+            name: $("requestName").value,
+            employeeId: $("requestEmployeeId").value,
+            pin: $("requestPin").value
+          }
+        });
+        $("requestForm").reset();
+        $("requestError").className = "login-error success-message";
+        $("requestError").textContent = result.message;
+      } catch (error) {
+        displayError($("requestError"), error);
+      }
+    });
+
+    $("managerLoginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("managerLoginError").textContent = "";
+      try {
+        const result = await api("/api/auth/login", {
+          method: "POST",
+          body: {
+            role: "manager",
+            employeeId: $("managerId").value,
+            password: $("managerPassword").value
+          }
+        });
+        $("managerLoginForm").reset();
+        await acceptSession(result);
+      } catch (error) {
+        displayError($("managerLoginError"), error);
+      }
+    });
+
+    async function acceptSession(result) {
+      currentUser = result.user;
+      csrfToken = result.csrfToken;
+      $("pageError").textContent = "";
+      await renderCurrentView();
+    }
+
+    document.querySelectorAll("[data-logout]").forEach(button => {
+      button.addEventListener("click", async () => {
+        try {
+          await api("/api/auth/logout", { method: "POST" });
+          currentUser = null;
+          csrfToken = "";
+          showView("login");
+          showLoginPanel("staff");
+        } catch (error) {
+          displayError($("pageError"), error);
+        }
+      });
+    });
+
+    $("attendanceButton").addEventListener("click", async () => {
+      try {
+        const attendance = await api("/api/attendance");
+        const date = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit"
+        }).format(new Date());
+        const todaysRecord = attendance.attendance.find(record => record.date === date);
+        const endpoint = todaysRecord && !todaysRecord.checkOut
+          ? "/api/attendance/check-out"
+          : "/api/attendance/check-in";
+        await api(endpoint, { method: "POST", body: {} });
+        await renderStaff();
+      } catch (error) {
+        displayError($("pageError"), error);
+      }
+    });
+
+    async function renderCurrentView() {
+      if (!currentUser) {
+        showView("login");
+        return;
+      }
+      if (currentUser.role === "manager") {
+        showView("manager");
+        $("managerName").textContent = `${currentUser.name} · ${currentUser.employeeId}`;
+        await renderManager();
+      } else {
+        showView("staff");
+        $("staffName").textContent = `${currentUser.name} · ${currentUser.employeeId}`;
+        await renderStaff();
+      }
+    }
+
+    async function renderStaff() {
+      const [attendanceResult, shiftsResult] = await Promise.all([
+        api("/api/attendance"),
+        api("/api/shifts")
+      ]);
+      const records = attendanceResult.attendance;
+      const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date());
+      const record = records.find(item => item.date === today);
+      if (!record) {
+        $("todayStatus").textContent = "Not checked in";
+        $("todayTimes").textContent = "";
+        $("attendanceButton").textContent = "Check in";
+      } else if (!record.checkOut) {
+        $("todayStatus").textContent = "Checked in";
+        $("todayTimes").textContent = `Arrival: ${getTime(record.checkIn)}`;
+        $("attendanceButton").textContent = "Check out";
+      } else {
+        $("todayStatus").textContent = "Shift complete";
+        $("todayTimes").textContent = `Arrival ${getTime(record.checkIn)} · Departure ${getTime(record.checkOut)}`;
+        $("attendanceButton").textContent = "Already checked out";
+      }
+      $("attendanceButton").disabled = Boolean(record && record.checkOut);
+
+      const history = $("attendanceList");
+      history.replaceChildren();
+      if (records.length === 0) showEmpty(history, "No attendance has been recorded yet.");
+      records.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        appendValue(row, "Date", localDateLabel(item.date));
+        appendValue(row, "Arrival", getTime(item.checkIn));
+        appendValue(row, "Departure", getTime(item.checkOut));
+        history.appendChild(row);
+      });
+
+      const shifts = $("myShiftList");
+      shifts.replaceChildren();
+      if (shiftsResult.shifts.length === 0) showEmpty(shifts, "You have no upcoming shifts scheduled.");
+      shiftsResult.shifts.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        appendValue(row, "Date", localDateLabel(item.date));
+        appendValue(row, "Starts", item.start);
+        appendValue(row, "Ends", item.end);
+        shifts.appendChild(row);
+      });
+    }
+
+    async function renderManager() {
+      try {
+        const month = $("attendanceMonth").value || new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit"
+        }).format(new Date()).slice(0, 7);
+        $("attendanceMonth").value = month;
+        const [requestResult, attendanceResult, report, shiftResult] = await Promise.all([
+          api("/api/manager/access-requests"),
+          api("/api/attendance"),
+          api(`/api/manager/reports?month=${encodeURIComponent(month)}`),
+          api("/api/shifts")
+        ]);
+        lastReport = report;
+        renderRequests(requestResult.requests);
+        renderManagerAttendance(attendanceResult.attendance);
+        renderReport(report);
+        renderShifts(shiftResult.shifts);
+        populateStaffOptions(report.staff);
+      } catch (error) {
+        displayError($("pageError"), error);
+      }
+    }
+
+    function renderRequests(requests) {
+      const container = $("accessRequestList");
+      container.replaceChildren();
+      if (!requests.length) return showEmpty(container, "No staff access requests are waiting for approval.");
+      requests.forEach(request => {
+        const row = document.createElement("div");
+        row.className = "request-row";
+        const info = document.createElement("div");
+        info.className = "request-info";
+        const name = document.createElement("strong");
+        name.textContent = request.name;
+        const id = document.createElement("span");
+        id.textContent = request.employeeId;
+        info.append(name, id);
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        [["approved", "Approve", ""], ["rejected", "Decline", "button-danger"]].forEach(([status, label, extra]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `button ${extra}`;
+          button.textContent = label;
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+              await api(`/api/manager/access-requests/${encodeURIComponent(request.employeeId)}`, {
+                method: "POST", body: { status }
+              });
+              await renderManager();
+            } catch (error) {
+              button.disabled = false;
+              displayError($("pageError"), error);
+            }
+          });
+          actions.appendChild(button);
+        });
+        row.append(info, actions);
+        container.appendChild(row);
+      });
+    }
+
+    function renderManagerAttendance(records) {
+      const container = $("managerAttendanceList");
+      container.replaceChildren();
+      if (!records.length) return showEmpty(container, "No attendance has been recorded yet.");
+      records.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        appendValue(row, "Staff · Date", `${item.name} · ${localDateLabel(item.date)}`);
+        appendValue(row, "Arrival", getTime(item.checkIn));
+        appendValue(row, "Departure", getTime(item.checkOut));
+        container.appendChild(row);
+      });
+    }
+
+    function renderReport(report) {
+      const container = $("monthlyReportList");
+      container.replaceChildren();
+      const totals = document.createElement("div");
+      totals.className = "empty";
+      totals.textContent = `${report.totalDays} attendance days · ${report.totalHours.toFixed(2)} logged hours`;
+      container.appendChild(totals);
+      if (report.staff.length === 0) return showEmpty(container, "No staff attendance to report for this month.");
+      report.staff.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "list-row";
+        appendValue(row, "Employee", `${item.name} · ${item.employeeId}`);
+        appendValue(row, "Days attended", item.daysAttended);
+        appendValue(row, "Logged hours", item.loggedHours.toFixed(2));
+        container.appendChild(row);
+      });
+    }
+
+    function csvCell(value) {
+      let text = String(value);
+      if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    $("attendanceMonth").addEventListener("change", async () => {
+      try {
+        lastReport = await api(`/api/manager/reports?month=${encodeURIComponent($("attendanceMonth").value)}`);
+        renderReport(lastReport);
+      } catch (error) {
+        displayError($("pageError"), error);
+      }
+    });
+
+    $("exportReportButton").addEventListener("click", () => {
+      if (!lastReport) return;
+      const rows = [["Employee ID", "Name", "Days Attended", "Logged Hours"]];
+      lastReport.staff.forEach(item => rows.push([
+        item.employeeId, item.name, item.daysAttended, item.loggedHours.toFixed(2)
+      ]));
+      const csv = rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+      const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `zero-plus-attendance-${lastReport.month}.csv`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    function populateStaffOptions(staff) {
+      const select = $("shiftEmployee");
+      const selected = select.value;
+      select.replaceChildren();
+      staff.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.employeeId;
+        option.textContent = `${item.name} (${item.employeeId})`;
+        select.appendChild(option);
+      });
+      if (staff.some(item => item.employeeId === selected)) select.value = selected;
+      select.disabled = staff.length === 0;
+      $("shiftForm").querySelector("button[type='submit']").disabled = staff.length === 0;
+    }
+
+    function renderShifts(shifts) {
+      const container = $("managerShiftList");
+      container.replaceChildren();
+      if (!shifts.length) return showEmpty(container, "No upcoming shifts are scheduled.");
+      shifts.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "request-row";
+        const info = document.createElement("div");
+        info.className = "request-info";
+        const name = document.createElement("strong");
+        name.textContent = `${item.name} · ${item.employeeId}`;
+        const detail = document.createElement("span");
+        detail.textContent = `${localDateLabel(item.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${item.start}–${item.end}`;
+        info.append(name, detail);
+        const remove = document.createElement("button");
+        remove.className = "button button-danger";
+        remove.type = "button";
+        remove.textContent = "Cancel";
+        remove.addEventListener("click", async () => {
+          try {
+            await api(`/api/manager/shifts/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+            await renderManager();
+          } catch (error) {
+            displayError($("pageError"), error);
+          }
+        });
+        row.append(info, remove);
+        container.appendChild(row);
+      });
+    }
+
+    $("shiftForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("shiftMessage").textContent = "";
+      try {
+        await api("/api/manager/shifts", {
+          method: "POST",
+          body: {
+            employeeId: $("shiftEmployee").value,
+            date: $("shiftDate").value,
+            start: $("shiftStart").value,
+            end: $("shiftEnd").value
+          }
+        });
+        $("shiftMessage").textContent = "Shift scheduled.";
+        $("shiftMessage").className = "form-message success-message";
+        const scheduledDate = $("shiftDate").value;
+        $("shiftForm").reset();
+        $("shiftDate").min = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit"
+        }).format(new Date());
+        $("shiftDate").value = scheduledDate;
+        await renderManager();
+      } catch (error) {
+        displayError($("shiftMessage"), error);
+      }
+    });
+
+    async function initialize() {
+      $("attendanceMonth").value = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit"
+      }).format(new Date()).slice(0, 7);
+      $("shiftDate").min = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date());
+      $("shiftDate").value = $("shiftDate").min;
+      try {
+        const sessionState = await api("/api/auth/session");
+        currentUser = sessionState.user;
+        csrfToken = sessionState.csrfToken || "";
+        await renderCurrentView();
+      } catch (error) {
+        showView("login");
+        displayError($("pageError"), new Error("Cannot connect to the portal server. Start it with npm start and open http://localhost:3000."));
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>

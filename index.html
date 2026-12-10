@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero Plus Hotel | Chuka</title>
+  <meta name="description" content="Stay at Zero Plus Hotel in Chuka. Modern rooms, local dining, and effortless city access.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17231f;
+      --cream: #f4f1e8;
+      --paper: #fffdf8;
+      --green: #1f5a46;
+      --green-dark: #153e32;
+      --lime: #d7ef70;
+      --gold: #c89b5a;
+      --line: rgba(23, 35, 31, 0.14);
+      --muted: #68736e;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    a { color: inherit; text-decoration: none; }
+
+    img { width: 100%; display: block; }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      height: 34px;
+      background: var(--green-dark);
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 12px;
+    }
+
+    .topbar-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-links { display: flex; gap: 24px; }
+
+    .header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      font-family: "Manrope", sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      margin-right: 8px;
+      color: var(--green);
+      font-size: 28px;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+
+    .nav-links a { font-size: 14px; font-weight: 600; }
+
+    .nav-links a:hover { color: var(--green); }
+
+    .outline-button, .primary-button {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 180ms ease;
+    }
+
+    .outline-button {
+      padding: 0 18px;
+      color: var(--green);
+      background: transparent;
+      border: 1px solid var(--green);
+      border-radius: 4px;
+    }
+
+    .outline-button:hover { color: white; background: var(--green); }
+
+    .primary-button {
+      padding: 0 22px;
+      color: var(--paper);
+      background: var(--green);
+      border-radius: 4px;
+    }
+
+    .primary-button:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .menu-button { display: none; border: 0; background: none; font-size: 24px; }
+
+    .hero {
+      min-height: 590px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(14, 35, 28, 0.82) 0%, rgba(14, 35, 28, 0.28) 58%, rgba(14, 35, 28, 0.04) 100%),
+        url("Zero Plus Gardens Entrance.png") center 56% / cover;
+    }
+
+    .hero-copy {
+      width: 700px;
+      max-width: 65%;
+      padding: 0 0 74px;
+      color: white;
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 { font-family: "Manrope", sans-serif; }
+
+    .hero h1 {
+      max-width: 620px;
+      margin: 0 0 20px;
+      font-size: clamp(48px, 6vw, 76px);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .hero-copy > p:last-of-type {
+      max-width: 520px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .booking-bar {
+      position: relative;
+      z-index: 3;
+      width: min(1180px, calc(100% - 40px));
+      margin: -44px auto 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 0.65fr;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 50px rgba(38, 48, 44, 0.14);
+    }
+
+    .field {
+      min-height: 88px;
+      padding: 18px 22px;
+      border-right: 1px solid var(--line);
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .booking-bar .primary-button {
+      min-height: 88px;
+      border-radius: 0;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 90px;
+      padding: 130px 0 110px;
+      align-items: start;
+    }
+
+    .intro h2 {
+      margin: 0;
+      font-size: clamp(38px, 4vw, 58px);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .intro-copy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 38px;
+    }
+
+    .intro-copy p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .text-link {
+      display: inline-block;
+      margin-top: 28px;
+      color: var(--green);
+      font-weight: 700;
+      border-bottom: 1px solid var(--green);
+    }
+
+    .rooms {
+      padding: 95px 0;
+      background: var(--paper);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 38px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(38px, 4vw, 52px);
+      letter-spacing: -0.04em;
+    }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      grid-template-rows: 260px 260px;
+      gap: 20px;
+    }
+
+    .room-card {
+      position: relative;
+      overflow: hidden;
+      background: #d9ddd7;
+    }
+
+    .room-card:first-child { grid-row: 1 / 3; }
+
+    .room-card img {
+      height: 100%;
+      object-fit: cover;
+      transition: transform 500ms ease;
+    }
+
+    .room-card:hover img { transform: scale(1.025); }
+
+    .room-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 48%, rgba(11, 25, 20, 0.78));
+      pointer-events: none;
+    }
+
+    .room-info {
+      position: absolute;
+      z-index: 2;
+      left: 24px;
+      right: 24px;
+      bottom: 22px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      color: white;
+    }
+
+    .room-info h3 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .room-info p { margin: 0; color: rgba(255,255,255,.78); font-size: 13px; }
+
+    .room-price { font-weight: 700; white-space: nowrap; }
+
+    .room-actions {
+      display: grid;
+      gap: 8px;
+      justify-items: end;
+    }
+
+    .room-reserve {
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 4px;
+      color: var(--ink);
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .room-reserve:hover { background: var(--lime); border-color: var(--lime); }
+
+    .booking-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(10, 22, 17, 0.64);
+      opacity: 0;
+      visibility: hidden;
+      transition: 220ms ease;
+    }
+
+    .booking-overlay.open { opacity: 1; visibility: visible; }
+
+    .booking-modal {
+      width: min(920px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--paper);
+      box-shadow: 0 24px 70px rgba(10, 22, 17, 0.32);
+    }
+
+    .booking-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .booking-modal-head h2 { margin: 0; font-size: 28px; }
+
+    .booking-modal-close {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      font-size: 22px;
+    }
+
+    .booking-modal-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    .booking-details { padding: 24px; }
+    .booking-summary {
+      padding: 24px;
+      background: var(--cream);
+      border-left: 1px solid var(--line);
+    }
+
+    .booking-guest-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .booking-guest-fields input,
+    .booking-guest-fields select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: white;
+    }
+
+    .booking-guest-fields .full-field { grid-column: 1 / -1; }
+
+    .payment-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .payment-option {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .payment-option.active {
+      border-color: var(--green);
+      color: white;
+      background: var(--green);
+    }
+
+    .booking-summary h3 { margin: 0 0 18px; }
+    .booking-summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .booking-summary-line strong { color: var(--ink); }
+
+    .booking-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .booking-confirm {
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .dining {
+      padding: 96px 0;
+      background: var(--cream);
+    }
+
+    .menu-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .menu-tab {
+      min-height: 42px;
+      padding: 0 16px;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--muted);
+      background: var(--paper);
+      cursor: pointer;
+    }
+
+    .menu-tab.active {
+      color: white;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .menu-item {
+      min-width: 0;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+
+    .menu-item.hidden { display: none; }
+
+    .menu-item-image {
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .menu-item-content { padding: 20px; }
+
+    .menu-item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .menu-item h3 { margin: 0; font-size: 19px; }
+
+    .menu-price {
+      color: var(--green);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .menu-item p {
+      min-height: 44px;
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .add-button {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--green);
+      border-radius: 4px;
+      color: var(--green);
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-button:hover { color: white; background: var(--green); }
+
+    .cart-button {
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--green);
+      border-radius: 4px;
+      color: var(--green);
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cart-count {
+      min-width: 20px;
+      height: 20px;
+      display: inline-grid;
+      place-items: center;
+      margin-left: 5px;
+      border-radius: 50%;
+      color: white;
+      background: var(--green);
+      font-size: 12px;
+    }
+
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(10, 22, 17, 0.48);
+      opacity: 0;
+      visibility: hidden;
+      transition: 220ms ease;
+    }
+
+    .cart-overlay.open { opacity: 1; visibility: visible; }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 41;
+      width: min(430px, 100%);
+      padding: 24px;
+      overflow-y: auto;
+      background: var(--paper);
+      box-shadow: -20px 0 50px rgba(16, 40, 32, 0.18);
+      transform: translateX(100%);
+      transition: 260ms ease;
+    }
+
+    .cart-drawer.open { transform: translateX(0); }
+
+    .cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .cart-head h2 { margin: 0; font-size: 28px; }
+
+    .cart-close {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      font-size: 22px;
+    }
+
+    .cart-items { border-top: 1px solid var(--line); }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cart-item-name { font-weight: 700; }
+    .cart-item-price { margin-top: 4px; color: var(--muted); font-size: 13px; }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quantity-control button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+    }
+
+    .empty-cart { padding: 30px 0; color: var(--muted); }
+
+    .cart-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .order-form { display: grid; gap: 12px; }
+
+    .order-form input, .order-form select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: white;
+    }
+
+    .order-form .primary-button { width: 100%; }
+
+    .amenities {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .amenity {
+      min-height: 190px;
+      padding: 38px 28px;
+      border-right: 1px solid var(--line);
+    }
+
+    .amenity:last-child { border-right: 0; }
+
+    .amenity-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 26px;
+      color: var(--green);
+      background: var(--lime);
+      border-radius: 50%;
+      font-size: 18px;
+    }
+
+    .amenity h3 { margin: 0 0 8px; font-size: 17px; }
+    .amenity p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+
+    .location {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--green-dark);
+      color: white;
+    }
+
+    .location-map {
+      min-height: 470px;
+      background:
+        linear-gradient(rgba(30,82,63,.15), rgba(30,82,63,.15)),
+        url("Zero Plus Gardens Entrance.png") center / cover;
+    }
+
+    .location-copy {
+      max-width: 520px;
+      padding: 70px 70px;
+    }
+
+    .location-copy h2 {
+      margin: 0 0 22px;
+      font-size: 48px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .location-copy p { color: rgba(255,255,255,.72); line-height: 1.7; }
+
+    .location-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 38px;
+    }
+
+    .location-stats strong { display: block; color: var(--lime); font-size: 24px; }
+    .location-stats span { color: rgba(255,255,255,.62); font-size: 12px; }
+
+    footer {
+      padding: 54px 0 32px;
+      background: #102820;
+      color: white;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 50px;
+    }
+
+    footer .brand { color: white; }
+    .footer-column h3 { margin: 5px 0 18px; font-size: 14px; }
+    .footer-column a, .footer-column p { display: block; margin: 0 0 10px; color: rgba(255,255,255,.64); font-size: 13px; }
+
+    .footer-bottom {
+      margin-top: 38px;
+      padding-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,.1);
+      color: rgba(255,255,255,.45);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      max-width: calc(100% - 48px);
+      padding: 16px 20px;
+      color: white;
+      background: var(--green-dark);
+      border-left: 4px solid var(--lime);
+      box-shadow: 0 12px 36px rgba(0,0,0,.2);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: 280ms ease;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 900px) {
+      .topbar { display: none; }
+      .header { height: 72px; }
+      .nav-links { display: none; }
+      .nav-links.open {
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 12px 20px 20px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav-links.open a { padding: 13px 0; }
+      .menu-button { display: block; }
+      .nav > .outline-button { display: none; }
+      .cart-button { margin-left: auto; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { min-height: 560px; }
+      .hero-copy { max-width: 82%; }
+      .booking-bar { grid-template-columns: 1fr 1fr; }
+      .field:nth-child(2) { border-right: 0; }
+      .field:nth-child(3), .field:nth-child(4) { border-top: 1px solid var(--line); }
+      .intro { grid-template-columns: 1fr; gap: 36px; }
+      .room-grid { grid-template-columns: 1fr 1fr; }
+      .amenities { grid-template-columns: 1fr 1fr; }
+      .amenity:nth-child(2) { border-right: 0; }
+      .amenity:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .location { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+      .footer-column:last-child { display: none; }
+    }
+
+    @media (max-width: 620px) {
+      .shell, .booking-bar { width: min(100% - 28px, 1180px); }
+      .hero { min-height: 510px; }
+      .hero-copy { max-width: 100%; padding-bottom: 54px; }
+      .hero h1 { font-size: 48px; }
+      .hero-copy > p:last-of-type { font-size: 16px; }
+      .booking-bar { margin-top: 18px; grid-template-columns: 1fr; }
+      .field { border-right: 0; border-bottom: 1px solid var(--line); }
+      .field:nth-child(2), .field:nth-child(3), .field:nth-child(4) { border-top: 0; }
+      .intro { padding: 78px 0; }
+      .intro-copy { grid-template-columns: 1fr; }
+      .room-grid { display: block; }
+      .room-card { height: 300px; margin-bottom: 14px; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .dining { padding: 72px 0; }
+      .menu-item-image { height: 240px; }
+      .section-heading { align-items: start; }
+      .section-heading .outline-button { display: none; }
+      .amenities { grid-template-columns: 1fr; }
+      .amenity { border-right: 0; border-bottom: 1px solid var(--line); }
+      .amenity:last-child { border-bottom: 0; }
+      .location-copy { padding: 54px 28px; }
+      .location-copy h2 { font-size: 40px; }
+      .location-map { min-height: 320px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid > :first-child { grid-column: 1 / 3; }
+      .footer-column:last-child { display: block; }
+      .footer-bottom { display: block; }
+      .footer-bottom span { display: block; margin-top: 8px; }
+      .booking-modal-grid { grid-template-columns: 1fr; }
+      .booking-summary { border-left: 0; border-top: 1px solid var(--line); }
+      .booking-guest-fields { grid-template-columns: 1fr; }
+      .booking-guest-fields .full-field { grid-column: auto; }
+      .payment-options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="shell topbar-inner">
+      <span>Chuka, Kenya</span>
+      <div class="topbar-links">
+        <span>+254115430180</span>
+        <a href="#contact">hello@zeroplushotel.com</a>
+        <a href="staff.html">Staff Login</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="shell nav">
+      <a class="brand" href="#"><span class="brand-mark">Z+</span> Zero Plus</a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#rooms">Rooms</a>
+        <a href="#dining">Dining</a>
+        <a href="#amenities">Amenities</a>
+        <a href="#location">Location</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="cart-button" id="cartButton" type="button">Cart <span class="cart-count" id="cartCount">0</span></button>
+      <a class="outline-button" href="#booking">Reserve a room</a>
+      <button class="menu-button" id="menuButton" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-copy">
+        <p class="eyebrow">A quieter side of Chuka</p>
+        <h1>Stay close to everything.</h1>
+        <p>Thoughtful rooms, warm local service, and the city just beyond your door.</p>
+      </div>
+    </section>
+
+    <form class="booking-bar" id="booking">
+      <div class="field">
+        <label for="checkin">Check in</label>
+        <input id="checkin" type="date" required>
+      </div>
+      <div class="field">
+        <label for="checkout">Check out</label>
+        <input id="checkout" type="date" required>
+      </div>
+      <div class="field">
+        <label for="guests">Guests</label>
+        <select id="guests">
+          <option>1 Guest</option>
+          <option selected>2 Guests</option>
+          <option>3 Guests</option>
+          <option>4 Guests</option>
+        </select>
+      </div>
+      <button class="primary-button" type="submit">Check availability</button>
+    </form>
+
+    <section class="shell intro">
+      <h2>Simple comforts, considered well.</h2>
+      <div class="intro-copy">
+        <p>Zero Plus brings together clean contemporary design and genuine Kenyan hospitality. Every space is made to feel easy, from the lobby to the last cup of coffee.</p>
+        <div>
+          <p>Our team helps you find the best of chuka, whether you are here for business, a quick escape, or a longer stay.</p>
+          <a class="text-link" href="#amenities">Discover the hotel</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="rooms" id="rooms">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" style="color: var(--green)">Our rooms</p>
+            <h2>Room to unwind.</h2>
+          </div>
+          <a class="outline-button" href="#booking">View all rooms</a>
+        </div>
+
+        <div class="room-grid">
+          <article class="room-card">
+            <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=85" alt="Spacious premium hotel room">
+            <div class="room-info">
+              <div>
+                <h3>Zero Studio</h3>
+                <p>King bed · 34 m² · City view</p>
+              </div>
+              <div class="room-actions">
+                <span class="room-price">From KES 14,500</span>
+                <button class="room-reserve" type="button" data-room="Zero Studio" data-price="14500" data-capacity="2">Reserve</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="room-card">
+            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=85" alt="Bright twin hotel room">
+            <div class="room-info">
+              <div>
+                <h3>Twin Room</h3>
+                <p>2 beds · 28 m²</p>
+              </div>
+              <div class="room-actions">
+                <span class="room-price">KES 11,800</span>
+                <button class="room-reserve" type="button" data-room="Twin Room" data-price="11800" data-capacity="2">Reserve</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="room-card">
+            <img src="https://images.unsplash.com/photo-1598928636135-d146006ff4be?auto=format&fit=crop&w=900&q=85" alt="Comfortable hotel suite">
+            <div class="room-info">
+              <div>
+                <h3>Garden Suite</h3>
+                <p>King bed · 42 m²</p>
+              </div>
+              <div class="room-actions">
+                <span class="room-price">KES 19,200</span>
+                <button class="room-reserve" type="button" data-room="Garden Suite" data-price="19200" data-capacity="4">Reserve</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="dining" id="dining">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" style="color: var(--green)">Hotel dining</p>
+            <h2>Good food, brought over.</h2>
+            <p style="margin:10px 0 0;color:var(--muted)">Delivery available within 10 km of Zero Plus.</p>
+          </div>
+        </div>
+
+        <div class="menu-tabs" role="tablist" aria-label="Food categories">
+          <button class="menu-tab active" type="button" data-category="all">All</button>
+          <button class="menu-tab" type="button" data-category="breakfast">Breakfast</button>
+          <button class="menu-tab" type="button" data-category="mains">Main dishes</button>
+          <button class="menu-tab" type="button" data-category="drinks">Drinks</button>
+          <button class="menu-tab" type="button" data-category="liquor">Liquor</button>
+        </div>
+
+        <div class="menu-grid">
+          <article class="menu-item" data-category="breakfast">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=85" alt="Avocado toast with eggs">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Zero breakfast toast</h3><span class="menu-price">KES 950</span></div>
+              <p>Sourdough, avocado, free-range eggs, tomato and herbs.</p>
+              <button class="add-button" type="button" data-name="Zero breakfast toast" data-price="950">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="breakfast">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=800&q=85" alt="Honey pancakes with fruit">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Honey pancakes</h3><span class="menu-price">KES 780</span></div>
+              <p>Fluffy pancakes, seasonal fruit, honey and whipped butter.</p>
+              <button class="add-button" type="button" data-name="Honey pancakes" data-price="780">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="mains">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=85" alt="Roasted chicken garden bowl">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Roasted garden bowl</h3><span class="menu-price">KES 1,450</span></div>
+              <p>Roasted chicken, grains, vegetables and herb dressing.</p>
+              <button class="add-button" type="button" data-name="Roasted garden bowl" data-price="1450">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="mains">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?auto=format&fit=crop&w=800&q=85" alt="Gourmet beef burger">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Zero Plus burger</h3><span class="menu-price">KES 1,650</span></div>
+              <p>Beef patty, cheddar, house sauce, fries and pickles.</p>
+              <button class="add-button" type="button" data-name="Zero Plus burger" data-price="1650">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="mains">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=800&q=85" alt="Pasta with tomato sauce">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Tomato basil pasta</h3><span class="menu-price">KES 1,250</span></div>
+              <p>Fresh pasta, slow tomato sauce, basil and parmesan.</p>
+              <button class="add-button" type="button" data-name="Tomato basil pasta" data-price="1250">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="drinks">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=85" alt="Fresh fruit drink">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Fresh passion cooler</h3><span class="menu-price">KES 550</span></div>
+              <p>Passion fruit, lemon, mint and sparkling water.</p>
+              <button class="add-button" type="button" data-name="Fresh passion cooler" data-price="550">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=800&q=85" alt="Red wine glass and bottle">
+
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>House red wine</h3><span class="menu-price">KES 1,800</span></div>
+              <p>Smooth red wine served by the glass, 175 ml.</p>
+              <button class="add-button" type="button" data-name="House red wine" data-price="1800">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1527766833261-b09c3163a791?auto=format&fit=crop&w=800&q=85" alt="Gin cocktail with citrus">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Zero gin & tonic</h3><span class="menu-price">KES 1,200</span></div>
+              <p>Premium gin, tonic, fresh citrus and ice.</p>
+              <button class="add-button" type="button" data-name="Zero gin & tonic" data-price="1200">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1569529465841-dfecdab7503b?auto=format&fit=crop&w=800&q=85" alt="Whiskey glass with ice">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Classic whiskey</h3><span class="menu-price">KES 1,500</span></div>
+              <p>Whiskey served with ice or water, 50 ml.</p>
+              <button class="add-button" type="button" data-name="Classic whiskey" data-price="1500">Add to order</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell amenities" id="amenities">
+      <article class="amenity">
+        <div class="amenity-icon">◒</div>
+        <h3>Made by morning</h3>
+        <p>Fresh breakfast inspired by local ingredients, served daily.</p>
+      </article>
+      <article class="amenity">
+        <div class="amenity-icon">⌁</div>
+        <h3>Fast connection</h3>
+        <p>Reliable high-speed Wi-Fi throughout rooms and shared spaces.</p>
+      </article>
+      <article class="amenity">
+        <div class="amenity-icon">＋</div>
+        <h3>Fitness studio</h3>
+        <p>A focused workout space open every day from 5 AM.</p>
+      </article>
+      <article class="amenity">
+        <div class="amenity-icon">↗</div>
+        <h3>City transfers</h3>
+        <p>Airport and local transfers arranged by our guest team.</p>
+      </article>
+    </section>
+
+    <section class="location" id="location">
+      <div class="location-map" role="img" aria-label="Hotel neighborhood"></div>
+      <div class="location-copy">
+        <p class="eyebrow">The neighborhood</p>
+        <h2>Chuka, at an easy pace.</h2>
+        <p>Enjoy a comfortable stay in Chuka, with local dining, shops, and the warm hospitality of Kenya close by.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="shell">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#"><span class="brand-mark">Z+</span> Zero Plus</a>
+          <p style="max-width:280px;margin-top:18px;line-height:1.7">A comfortable Chuka stay for rest, work, and local hospitality.</p>
+        </div>
+        <div class="footer-column">
+          <h3>Hotel</h3>
+          <a href="#rooms">Rooms</a>
+          <a href="#amenities">Amenities</a>
+          <a href="#location">Location</a>
+        </div>
+        <div class="footer-column">
+          <h3>Information</h3>
+          <a href="#">About us</a>
+          <a href="#">FAQs</a>
+          <a href="#">Terms</a>
+          <a href="staff.html">Staff login</a>
+        </div>
+        <div class="footer-column">
+          <h3>Contact</h3>
+          <p>chuka,kenya</p>
+          <p>+254 700 000 000</p>
+          <p>hello@zeroplushotel.com</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2026 Zero Plus Hotel <span>Privacy · Cookies · Accessibility</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Food order cart" aria-hidden="true">
+    <div class="cart-head">
+      <h2>Your order</h2>
+      <button class="cart-close" id="cartClose" type="button" aria-label="Close cart">×</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-summary"><span>Total</span><span id="cartTotal">KES 0</span></div>
+    <form class="order-form" id="orderForm">
+      <input id="orderName" type="text" placeholder="Guest name" required>
+      <input id="roomNumber" type="text" placeholder="Room number or reception" required>
+      <select id="deliveryTime">
+        <option>As soon as possible</option>
+        <option>In 30 minutes</option>
+        <option>In 1 hour</option>
+      </select>
+      <button class="primary-button" type="submit">Place order</button>
+    </form>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="booking-overlay" id="bookingOverlay" aria-hidden="true">
+    <div class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+      <div class="booking-modal-head">
+        <h2 id="bookingModalTitle">Complete your stay</h2>
+        <button class="booking-modal-close" id="bookingModalClose" type="button" aria-label="Close booking">×</button>
+      </div>
+      <div class="booking-modal-grid">
+        <form class="booking-details" id="roomBookingForm">
+          <div class="booking-guest-fields">
+            <input class="full-field" id="bookingName" type="text" placeholder="Full name" autocomplete="name" required>
+            <input id="bookingEmail" type="email" placeholder="Email address" autocomplete="email" required>
+            <input id="bookingPhone" type="tel" placeholder="Phone number" autocomplete="tel" required>
+            <select id="bookingGuests" class="full-field" aria-label="Number of guests"></select>
+          </div>
+          <p style="margin:18px 0 8px;font-size:13px;font-weight:700">Payment method</p>
+          <div class="payment-options" role="radiogroup" aria-label="Payment method">
+            <button class="payment-option active" type="button" data-payment="M-Pesa">M-Pesa</button>
+            <button class="payment-option" type="button" data-payment="Card">Card</button>
+            <button class="payment-option" type="button" data-payment="Pay at hotel">Pay at hotel</button>
+          </div>
+          <input id="paymentReference" class="full-field" type="text" placeholder="M-Pesa phone or payment reference" style="width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:white">
+        </form>
+        <aside class="booking-summary">
+          <h3 id="bookingRoomName">Your room</h3>
+          <div class="booking-summary-line"><span>Check-in</span><strong id="bookingCheckin">—</strong></div>
+          <div class="booking-summary-line"><span>Check-out</span><strong id="bookingCheckout">—</strong></div>
+          <div class="booking-summary-line"><span>Guests</span><strong id="bookingGuestCount">2</strong></div>
+          <div class="booking-summary-line"><span>Nights</span><strong id="bookingNights">1</strong></div>
+          <div class="booking-summary-line"><span>Room rate</span><strong id="bookingRate">KES 0</strong></div>
+          <div class="booking-total"><span>Total</span><strong id="bookingTotal">KES 0</strong></div>
+          <button class="primary-button booking-confirm" type="submit" form="roomBookingForm">Confirm reservation</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menuButton = document.getElementById("menuButton");
+    const navLinks = document.getElementById("navLinks");
+
+    menuButton.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.textContent = isOpen ? "×" : "☰";
+    });
+
+    navLinks.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.textContent = "☰";
+      });
+    });
+
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    const formatDate = date => date.toISOString().split("T")[0];
+
+    const checkin = document.getElementById("checkin");
+    const checkout = document.getElementById("checkout");
+    checkin.min = formatDate(today);
+    checkout.min = formatDate(tomorrow);
+    checkin.value = formatDate(today);
+    checkout.value = formatDate(tomorrow);
+
+    checkin.addEventListener("change", () => {
+      const nextDay = new Date(checkin.value + "T00:00:00");
+      nextDay.setDate(nextDay.getDate() + 1);
+      checkout.min = formatDate(nextDay);
+      if (!checkout.value || checkout.value <= checkin.value) {
+        checkout.value = formatDate(nextDay);
+      }
+    });
+
+    const toast = document.getElementById("toast");
+    document.getElementById("booking").addEventListener("submit", event => {
+      event.preventDefault();
+      const guests = document.getElementById("guests").value;
+      if (!checkin.value || !checkout.value || checkout.value <= checkin.value) {
+        toast.textContent = "Choose a check-out date after your check-in date.";
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 3200);
+        return;
+      }
+
+      document.getElementById("rooms").scrollIntoView({ behavior: "smooth" });
+      toast.textContent = `Available rooms for ${guests} from ${checkin.value} to ${checkout.value}`;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 3200);
+    });
+
+    const bookingOverlay = document.getElementById("bookingOverlay");
+    const bookingModalClose = document.getElementById("bookingModalClose");
+    const roomBookingForm = document.getElementById("roomBookingForm");
+    const bookingGuests = document.getElementById("bookingGuests");
+    const paymentReference = document.getElementById("paymentReference");
+    let selectedRoom = null;
+    let selectedPayment = "M-Pesa";
+
+    const formatBookingDate = value => value
+      ? new Date(value + "T00:00:00").toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })
+      : "—";
+
+    const nightsBetween = (start, end) => {
+      const millisecondsPerNight = 1000 * 60 * 60 * 24;
+      return Math.max(1, Math.round((new Date(end + "T00:00:00") - new Date(start + "T00:00:00")) / millisecondsPerNight));
+    };
+
+    function updateBookingSummary() {
+      if (!selectedRoom) return;
+
+      const nights = nightsBetween(checkin.value, checkout.value);
+      const guestCount = Number(bookingGuests.value) || 1;
+      const total = selectedRoom.price * nights;
+
+      document.getElementById("bookingRoomName").textContent = selectedRoom.name;
+      document.getElementById("bookingCheckin").textContent = formatBookingDate(checkin.value);
+      document.getElementById("bookingCheckout").textContent = formatBookingDate(checkout.value);
+      document.getElementById("bookingGuestCount").textContent = guestCount;
+      document.getElementById("bookingNights").textContent = nights;
+      document.getElementById("bookingRate").textContent = `KES ${selectedRoom.price.toLocaleString("en-KE")}`;
+      document.getElementById("bookingTotal").textContent = `KES ${total.toLocaleString("en-KE")}`;
+    }
+
+    function openBooking(button) {
+      selectedRoom = {
+        name: button.dataset.room,
+        price: Number(button.dataset.price),
+        capacity: Number(button.dataset.capacity),
+      };
+
+      const requestedGuests = Number(document.getElementById("guests").value.charAt(0)) || 1;
+      bookingGuests.innerHTML = "";
+      for (let guest = 1; guest <= selectedRoom.capacity; guest += 1) {
+        const option = document.createElement("option");
+        option.value = String(guest);
+        option.textContent = `${guest} ${guest === 1 ? "Guest" : "Guests"}`;
+        option.selected = guest === Math.min(requestedGuests, selectedRoom.capacity);
+        bookingGuests.appendChild(option);
+      }
+
+      updateBookingSummary();
+      bookingOverlay.classList.add("open");
+      bookingOverlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      document.getElementById("bookingName").focus();
+    }
+
+    function closeBooking() {
+      bookingOverlay.classList.remove("open");
+      bookingOverlay.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".room-reserve").forEach(button => {
+      button.addEventListener("click", () => openBooking(button));
+    });
+
+    bookingModalClose.addEventListener("click", closeBooking);
+    bookingOverlay.addEventListener("click", event => {
+      if (event.target === bookingOverlay) closeBooking();
+    });
+    bookingGuests.addEventListener("change", updateBookingSummary);
+
+    document.querySelectorAll(".payment-option").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".payment-option").forEach(option => option.classList.remove("active"));
+        button.classList.add("active");
+        selectedPayment = button.dataset.payment;
+        if (selectedPayment === "M-Pesa") {
+          paymentReference.placeholder = "M-Pesa phone number";
+        } else if (selectedPayment === "Card") {
+          paymentReference.placeholder = "Card payment reference";
+        } else {
+          paymentReference.placeholder = "Optional reference";
+        }
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && bookingOverlay.classList.contains("open")) closeBooking();
+    });
+
+    roomBookingForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!selectedRoom) return;
+
+      const nights = nightsBetween(checkin.value, checkout.value);
+      const total = selectedRoom.price * nights;
+      const reservationNumber = `ZP-${Date.now().toString().slice(-6)}`;
+      const reservation = {
+        number: reservationNumber,
+        room: selectedRoom.name,
+        checkin: checkin.value,
+        checkout: checkout.value,
+        guests: Number(bookingGuests.value),
+        name: document.getElementById("bookingName").value.trim(),
+        email: document.getElementById("bookingEmail").value.trim(),
+        phone: document.getElementById("bookingPhone").value.trim(),
+        payment: selectedPayment,
+        reference: paymentReference.value.trim(),
+        nights,
+        total,
+        createdAt: new Date().toISOString(),
+      };
+
+      const reservations = JSON.parse(localStorage.getItem("zeroPlusReservations") || "[]");
+      reservations.push(reservation);
+      localStorage.setItem("zeroPlusReservations", JSON.stringify(reservations));
+
+      closeBooking();
+      roomBookingForm.reset();
+      toast.textContent = `Reservation ${reservationNumber} confirmed for ${reservation.name} · ${selectedRoom.name} · KES ${total.toLocaleString("en-KE")}`;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 5000);
+    });
+
+    document.querySelectorAll(".menu-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".menu-tab").forEach(item => item.classList.remove("active"));
+        tab.classList.add("active");
+        const category = tab.dataset.category;
+
+        document.querySelectorAll(".menu-item").forEach(item => {
+          item.classList.toggle("hidden", category !== "all" && item.dataset.category !== category);
+        });
+      });
+    });
+
+    const cart = [];
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartOverlay = document.getElementById("cartOverlay");
+    const cartItems = document.getElementById("cartItems");
+    const cartCount = document.getElementById("cartCount");
+    const cartTotal = document.getElementById("cartTotal");
+
+    const formatCurrency = value => `KES ${value.toLocaleString("en-KE")}`;
+
+    function openCart() {
+      cartDrawer.classList.add("open");
+      cartOverlay.classList.add("open");
+      cartDrawer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCart() {
+      cartDrawer.classList.remove("open");
+      cartOverlay.classList.remove("open");
+      cartDrawer.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function updateCart() {
+      const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      cartCount.textContent = totalQuantity;
+      cartTotal.textContent = formatCurrency(total);
+
+      if (cart.length === 0) {
+        cartItems.innerHTML = `<p class="empty-cart">Your order is empty.</p>`;
+        return;
+      }
+
+      cartItems.innerHTML = cart.map((item, index) => `
+        <div class="cart-item">
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${formatCurrency(item.price)}</div>
+          </div>
+          <div class="quantity-control">
+            <button type="button" data-index="${index}" data-action="decrease" aria-label="Decrease ${item.name}">−</button>
+            <span>${item.quantity}</span>
+            <button type="button" data-index="${index}" data-action="increase" aria-label="Increase ${item.name}">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll(".add-button").forEach(button => {
+      button.addEventListener("click", () => {
+        const name = button.dataset.name;
+        const price = Number(button.dataset.price);
+        const existing = cart.find(item => item.name === name);
+
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cart.push({ name, price, quantity: 1 });
+        }
+
+        updateCart();
+        openCart();
+      });
+    });
+
+    cartItems.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+
+      const index = Number(button.dataset.index);
+      if (button.dataset.action === "increase") {
+        cart[index].quantity += 1;
+      } else {
+        cart[index].quantity -= 1;
+        if (cart[index].quantity === 0) cart.splice(index, 1);
+      }
+      updateCart();
+    });
+
+    document.getElementById("cartButton").addEventListener("click", openCart);
+    document.getElementById("cartClose").addEventListener("click", closeCart);
+    cartOverlay.addEventListener("click", closeCart);
+
+    document.getElementById("orderForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      if (cart.length === 0) {
+        toast.textContent = "Add a dish before placing your order.";
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 3200);
+        return;
+      }
+
+      const guestName = document.getElementById("orderName").value.trim();
+      const location = document.getElementById("roomNumber").value.trim();
+      const deliveryTime = document.getElementById("deliveryTime").value;
+      const orderNumber = `ZP-${Date.now().toString().slice(-6)}`;
+
+      toast.textContent = `Order ${orderNumber} confirmed for ${guestName} · ${location} · ${deliveryTime}`;
+      toast.classList.add("show");
+      cart.splice(0, cart.length);
+      updateCart();
+      event.target.reset();
+      closeCart();
+      window.setTimeout(() => toast.classList.remove("show"), 4200);
+    });
+
+    updateCart();
+  </script>
+</body>
+</html>

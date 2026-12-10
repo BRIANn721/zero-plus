@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: zero-plus-staff
+    runtime: docker
+    plan: 0.5c-512mb
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    disk:
+      name: zero-plus-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_FILE
+        value: /app/data/zero-plus.sqlite
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MANAGER_ID
+        sync: false
+      - key: MANAGER_PASSWORD
+        sync: false
