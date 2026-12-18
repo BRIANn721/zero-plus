@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1014">
+  <meta name="description" content="Gene is a free 3D modeling studio for creating, saving, and sharing models in your browser.">
+  <title>Gene — Free 3D Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Gene home">
+        <span class="brand-mark">F</span>
+        <span>Gene</span>
+        <span class="free-pill">FREE</span>
+      </a>
+
+      <div class="project-name-wrap">
+        <span class="saved-dot" id="savedDot"></span>
+        <input id="projectName" class="project-name" value="Untitled model" aria-label="Project name" maxlength="80">
+        <span class="save-status" id="saveStatus">Ready</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-button" id="undoButton" title="Undo (Ctrl/⌘ Z)" aria-label="Undo">↶</button>
+        <button class="icon-button" id="redoButton" title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo">↷</button>
+        <span class="top-divider"></span>
+        <button class="button secondary" id="projectsButton">My projects</button>
+        <button class="button secondary" id="shareButton">Share</button>
+        <button class="button primary" id="saveButton">Save project</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-panel panel">
+        <section>
+          <div class="panel-heading">
+            <span>Add shape</span>
+            <span class="shortcut">A</span>
+          </div>
+          <div class="shape-grid" id="shapeGrid">
+            <button class="shape-button" data-shape="box">
+              <span class="shape-icon cube-icon"></span>
+              <span>Cube</span>
+            </button>
+            <button class="shape-button" data-shape="sphere">
+              <span class="shape-icon sphere-icon"></span>
+              <span>Sphere</span>
+            </button>
+            <button class="shape-button" data-shape="cylinder">
+              <span class="shape-icon cylinder-icon"></span>
+              <span>Cylinder</span>
+            </button>
+            <button class="shape-button" data-shape="cone">
+              <span class="shape-icon cone-icon"></span>
+              <span>Cone</span>
+            </button>
+            <button class="shape-button" data-shape="torus">
+              <span class="shape-icon torus-icon"></span>
+              <span>Torus</span>
+            </button>
+            <button class="shape-button" data-shape="plane">
+              <span class="shape-icon plane-icon"></span>
+              <span>Plane</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="object-section">
+          <div class="panel-heading">
+            <span>Scene</span>
+            <span id="objectCount">0 objects</span>
+          </div>
+          <div class="object-list" id="objectList">
+            <div class="empty-state">Add a shape to begin.</div>
+          </div>
+        </section>
+
+        <section class="panel-footer">
+          <button class="footer-action" id="importButton">Import .gene</button>
+          <button class="footer-action" id="exportButton">Export .glb</button>
+          <input type="file" id="importInput" accept=".gene,.json,application/json" hidden>
+        </section>
+      </aside>
+
+      <section class="viewport-wrap" aria-label="3D viewport">
+        <canvas id="viewport"></canvas>
+
+        <div class="viewport-toolbar" aria-label="Transform tools">
+          <button class="tool-button active" data-mode="translate" title="Move (W)">Move <kbd>W</kbd></button>
+          <button class="tool-button" data-mode="rotate" title="Rotate (E)">Rotate <kbd>E</kbd></button>
+          <button class="tool-button" data-mode="scale" title="Scale (R)">Scale <kbd>R</kbd></button>
+          <span class="tool-separator"></span>
+          <button class="tool-button icon-only" id="focusButton" title="Focus selected (F)" aria-label="Focus selected">◎</button>
+          <button class="tool-button icon-only" id="gridButton" title="Toggle grid" aria-label="Toggle grid">▦</button>
+        </div>
+
+        <div class="view-cube" aria-hidden="true">
+          <span class="cube-top">TOP</span>
+          <span class="cube-front">FRONT</span>
+          <span class="cube-right">RIGHT</span>
+        </div>
+
+        <div class="viewport-hint">
+          <span><i class="mouse-icon"></i> Orbit</span>
+          <span><i class="mouse-icon wheel"></i> Zoom</span>
+          <span><i class="mouse-icon right"></i> Pan</span>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-tab="object">Object</button>
+          <button class="panel-tab" data-tab="scene">Scene</button>
+        </div>
+
+        <div id="objectTab" class="tab-panel">
+          <div id="noSelection" class="no-selection">
+            <div class="selection-illustration">◇</div>
+            <h2>Nothing selected</h2>
+            <p>Select an object in the scene or list to edit it.</p>
+          </div>
+
+          <div id="selectionControls" hidden>
+            <div class="property-section">
+              <label class="field-label" for="objectName">Name</label>
+              <input class="text-input" id="objectName" maxlength="60">
+            </div>
+
+            <div class="property-section">
+              <div class="property-title">Transform</div>
+              <div class="axis-grid">
+                <span></span><b>X</b><b>Y</b><b>Z</b>
+                <label>Position</label>
+                <input data-vector="position" data-axis="x" type="number" step="0.1">
+                <input data-vector="position" data-axis="y" type="number" step="0.1">
+                <input data-vector="position" data-axis="z" type="number" step="0.1">
+                <label>Rotation</label>
+                <input data-vector="rotation" data-axis="x" type="number" step="1">
+                <input data-vector="rotation" data-axis="y" type="number" step="1">
+                <input data-vector="rotation" data-axis="z" type="number" step="1">
+                <label>Scale</label>
+                <input data-vector="scale" data-axis="x" type="number" step="0.1" min="0.01">
+                <input data-vector="scale" data-axis="y" type="number" step="0.1" min="0.01">
+                <input data-vector="scale" data-axis="z" type="number" step="0.1" min="0.01">
+              </div>
+            </div>
+
+            <div class="property-section">
+              <div class="property-title">Material</div>
+              <label class="color-row" for="objectColor">
+                <span>Color</span>
+                <span class="color-value">
+                  <input id="objectColor" type="color" value="#7c5cff">
+                  <span id="colorHex">#7C5CFF</span>
+                </span>
+              </label>
+              <label class="range-row">
+                <span>Metallic <b id="metallicValue">0</b></span>
+                <input id="metallicInput" type="range" min="0" max="1" step="0.05">
+              </label>
+              <label class="range-row">
+                <span>Roughness <b id="roughnessValue">55</b></span>
+                <input id="roughnessInput" type="range" min="0" max="1" step="0.05">
+              </label>
+            </div>
+
+            <div class="object-actions">
+              <button class="button secondary" id="duplicateButton">Duplicate</button>
+              <button class="button danger" id="deleteButton">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sceneTab" class="tab-panel" hidden>
+          <div class="property-section">
+            <div class="property-title">Environment</div>
+            <label class="range-row">
+              <span>Background <b id="backgroundValue">#111318</b></span>
+              <input id="backgroundInput" type="color" value="#111318">
+            </label>
+            <label class="range-row">
+              <span>Lighting <b id="lightValue">75%</b></span>
+              <input id="lightInput" type="range" min="0.2" max="1.5" step="0.05" value="0.75">
+            </label>
+          </div>
+          <div class="property-section">
+            <div class="property-title">Camera</div>
+            <button class="button secondary full-width" id="resetCameraButton">Reset camera</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="modal" id="projectsModal">
+    <div class="modal-head">
+      <div>
+        <span class="modal-eyebrow">Cloud workspace</span>
+        <h2>My projects</h2>
+      </div>
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="project-list" id="projectList">
+        <div class="loading-state">Loading projects…</div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal share-modal" id="shareModal">
+    <div class="modal-head">
+      <div>
+        <span class="modal-eyebrow">Share your work</span>
+        <h2>Project link</h2>
+      </div>
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>Anyone with the link can view a read-only copy of this project.</p>
+      <label class="toggle-row">
+        <span>
+          <b>Public sharing</b>
+          <small>Enable a shareable link</small>
+        </span>
+        <input id="shareToggle" type="checkbox">
+      </label>
+      <div class="share-link-row" id="shareLinkRow" hidden>
+        <input id="shareLink" readonly>
+        <button class="button primary" id="copyLinkButton">Copy</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

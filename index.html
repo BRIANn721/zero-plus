@@ -343,6 +343,14 @@
     }
 
     .room-reserve:hover { background: var(--lime); border-color: var(--lime); }
+    .room-reserve:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    .room-reserve:disabled:hover {
+      background: transparent;
+      border-color: rgba(42, 19, 19, 0.7);
+    }
 
     .booking-overlay {
       position: fixed;
@@ -745,6 +753,74 @@
     .location-stats strong { display: block; color: var(--lime); font-size: 24px; }
     .location-stats span { color: rgba(255,255,255,.62); font-size: 12px; }
 
+    .contact-section {
+      padding: 96px 0;
+      background: var(--paper);
+    }
+
+    .contact-section > .shell {
+      display: grid;
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 64px;
+    }
+
+    .contact-copy h2 {
+      margin: 0 0 18px;
+      font-size: clamp(38px, 5vw, 52px);
+      letter-spacing: -0.04em;
+    }
+
+    .contact-copy > p {
+      max-width: 440px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .contact-details {
+      display: grid;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .contact-details a {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .contact-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .contact-form input,
+    .contact-form select,
+    .contact-form textarea {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--ink);
+      background: white;
+      outline: 0;
+    }
+
+    .contact-form input:focus,
+    .contact-form select:focus,
+    .contact-form textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(31, 90, 70, 0.10);
+    }
+
+    .contact-form textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .contact-form .full-field { grid-column: 1 / -1; }
+    .contact-form .primary-button { justify-self: start; }
+
     footer {
       padding: 54px 0 32px;
       background: #102820;
@@ -823,6 +899,7 @@
       .amenity:nth-child(2) { border-right: 0; }
       .amenity:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
       .location { grid-template-columns: 1fr; }
+      .contact-section > .shell { grid-template-columns: 1fr; gap: 38px; }
       .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
       .footer-column:last-child { display: none; }
     }
@@ -851,6 +928,9 @@
       .location-copy { padding: 54px 28px; }
       .location-copy h2 { font-size: 40px; }
       .location-map { min-height: 320px; }
+      .contact-section { padding: 72px 0; }
+      .contact-form { grid-template-columns: 1fr; }
+      .contact-form .full-field { grid-column: auto; }
       .footer-grid { grid-template-columns: 1fr 1fr; }
       .footer-grid > :first-child { grid-column: 1 / 3; }
       .footer-column:last-child { display: block; }
@@ -869,8 +949,8 @@
     <div class="shell topbar-inner">
       <span>Chuka, Kenya</span>
       <div class="topbar-links">
-        <span>+254115430180</span>
-        <a href="#contact">hello@zeroplushotel.com</a>
+        <a href="tel:+254115430180">+254 115 430 180</a>
+        <a href="mailto:hello@zeroplushotel.com">hello@zeroplushotel.com</a>
         <a href="staff.html">Staff Login</a>
       </div>
     </div>
@@ -884,7 +964,7 @@
         <a href="#dining">Dining</a>
         <a href="#amenities">Amenities</a>
         <a href="#location">Location</a>
-        <a href="#contact">Contact</a>
+        <a href="#contact-inquiry">Contact</a>
       </nav>
       <button class="cart-button" id="cartButton" type="button">Cart <span class="cart-count" id="cartCount">0</span></button>
       <a class="outline-button" href="#booking">Reserve a room</a>
@@ -1089,6 +1169,60 @@
               <button class="add-button" type="button" data-name="Classic whiskey" data-price="1500">Add to order</button>
             </div>
           </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=800&q=85" alt="Cold beer bottles">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Tusker Lager</h3><span class="menu-price">KES 400</span></div>
+              <p>Chilled Kenyan lager, 500 ml bottle.</p>
+              <button class="add-button" type="button" data-name="Tusker Lager" data-price="400">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=800&q=85" alt="Beer in a glass">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Guinness Stout</h3><span class="menu-price">KES 450</span></div>
+              <p>Cold draught-style stout, 500 ml bottle.</p>
+              <button class="add-button" type="button" data-name="Guinness Stout" data-price="450">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1586378217888-2a3a1c95c7b6?auto=format&fit=crop&w=800&q=85" alt="White wine and bottle">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>House white wine</h3><span class="menu-price">KES 1,800</span></div>
+              <p>Crisp white wine served by the glass, 175 ml.</p>
+              <button class="add-button" type="button" data-name="House white wine" data-price="1800">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1612188842101-f976e6b8f5a7?auto=format&fit=crop&w=800&q=85" alt="Vodka cocktail">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Smirnoff Red</h3><span class="menu-price">KES 1,200</span></div>
+              <p>Vodka shot served with a mixer, 50 ml.</p>
+              <button class="add-button" type="button" data-name="Smirnoff Red" data-price="1200">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=85" alt="Cocktail with lime">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Classic mojito</h3><span class="menu-price">KES 1,100</span></div>
+              <p>Rum, lime, mint, sugar and soda over ice.</p>
+              <button class="add-button" type="button" data-name="Classic mojito" data-price="1100">Add to order</button>
+            </div>
+          </article>
+
+          <article class="menu-item" data-category="liquor">
+            <img class="menu-item-image" src="https://images.unsplash.com/photo-1597290282695-edc43d0e7129?auto=format&fit=crop&w=800&q=85" alt="Tequila shot with lime">
+            <div class="menu-item-content">
+              <div class="menu-item-head"><h3>Tequila shot</h3><span class="menu-price">KES 1,200</span></div>
+              <p>Tequila served with salt and lime, 50 ml.</p>
+              <button class="add-button" type="button" data-name="Tequila shot" data-price="1200">Add to order</button>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -1126,6 +1260,34 @@
     </section>
   </main>
 
+  <section class="contact-section" id="contact-inquiry">
+    <div class="shell">
+      <div class="contact-copy">
+        <p class="eyebrow" style="color:var(--green)">Get in touch</p>
+        <h2>How can we help?</h2>
+        <p>Send us a question about your stay, an event, dining, or any other service. Our team will review your inquiry.</p>
+        <div class="contact-details">
+          <a href="tel:+254115430180">+254 115 430 180</a>
+          <a href="mailto:hello@zeroplushotel.com">hello@zeroplushotel.com</a>
+        </div>
+      </div>
+      <form class="contact-form" id="contactForm">
+        <input id="contactName" name="name" type="text" placeholder="Full name" autocomplete="name" required>
+        <input id="contactEmail" name="email" type="email" placeholder="Email address" autocomplete="email" required>
+        <input id="contactPhone" name="phone" type="tel" placeholder="Phone number (optional)" autocomplete="tel">
+        <select id="contactSubject" name="subject" required>
+          <option value="" selected disabled>Choose a subject</option>
+          <option>Room reservation</option>
+          <option>Event or group booking</option>
+          <option>Dining and room service</option>
+          <option>General inquiry</option>
+        </select>
+        <textarea class="full-field" id="contactMessage" name="message" placeholder="Tell us how we can help" minlength="10" maxlength="2000" required></textarea>
+        <button class="primary-button full-field" type="submit">Send inquiry</button>
+      </form>
+    </div>
+  </section>
+
   <footer id="contact">
     <div class="shell">
       <div class="footer-grid">
@@ -1141,20 +1303,20 @@
         </div>
         <div class="footer-column">
           <h3>Information</h3>
-          <a href="#">About us</a>
-          <a href="#">FAQs</a>
-          <a href="#">Terms</a>
+          <a href="about.html">About us</a>
+          <a href="faq.html">FAQs</a>
+          <a href="terms.html">Terms</a>
           <a href="staff.html">Staff login</a>
         </div>
         <div class="footer-column">
           <h3>Contact</h3>
-          <p>chuka,kenya</p>
-          <p>+254 700 000 000</p>
-          <p>hello@zeroplushotel.com</p>
+          <p>Chuka, Tharaka-Nithi County, Kenya</p>
+          <p><a href="tel:+254115430180">+254 115 430 180</a></p>
+          <p><a href="mailto:hello@zeroplushotel.com">hello@zeroplushotel.com</a></p>
         </div>
       </div>
       <div class="footer-bottom">
-        © 2026 Zero Plus Hotel <span>Privacy · Cookies · Accessibility</span>
+        © 2026 Zero Plus Hotel <span><a href="privacy.html">Privacy</a> · <a href="faq.html">FAQs</a></span>
       </div>
     </div>
   </footer>
@@ -1171,9 +1333,9 @@
       <input id="orderName" type="text" placeholder="Guest name" required>
       <input id="roomNumber" type="text" placeholder="Room number or reception" required>
       <select id="deliveryTime">
-        <option>As soon as possible</option>
-        <option>In 30 minutes</option>
-        <option>In 1 hour</option>
+        <option value="Now">As soon as possible</option>
+        <option value="In 30 minutes">In 30 minutes</option>
+        <option value="In 1 hour">In 1 hour</option>
       </select>
       <button class="primary-button" type="submit">Place order</button>
     </form>
@@ -1235,10 +1397,16 @@
       });
     });
 
+    const formatDate = date => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    };
     const today = new Date();
+    today.setHours(12, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
-    const formatDate = date => date.toISOString().split("T")[0];
 
     const checkin = document.getElementById("checkin");
     const checkout = document.getElementById("checkout");
@@ -1257,7 +1425,7 @@
     });
 
     const toast = document.getElementById("toast");
-    document.getElementById("booking").addEventListener("submit", event => {
+    document.getElementById("booking").addEventListener("submit", async event => {
       event.preventDefault();
       const guests = document.getElementById("guests").value;
       if (!checkin.value || !checkout.value || checkout.value <= checkin.value) {
@@ -1268,7 +1436,36 @@
       }
 
       document.getElementById("rooms").scrollIntoView({ behavior: "smooth" });
-      toast.textContent = `Available rooms for ${guests} from ${checkin.value} to ${checkout.value}`;
+      const roomButtons = document.querySelectorAll(".room-reserve");
+      let availableCount = 0;
+      const submitButton = event.submitter;
+      submitButton.disabled = true;
+      submitButton.textContent = "Checking...";
+      for (const button of roomButtons) {
+        try {
+          const guestCount = Number(document.getElementById("guests").value.charAt(0)) || 1;
+          const capacity = Number(button.dataset.capacity);
+          if (guestCount > capacity) {
+            button.disabled = true;
+            button.textContent = "Too small";
+            continue;
+          }
+          const response = await fetch(`/api/reservations/availability?room=${encodeURIComponent(button.dataset.room)}&checkIn=${encodeURIComponent(checkin.value)}&checkOut=${encodeURIComponent(checkout.value)}`);
+          const result = await response.json();
+          const available = response.ok && result.available;
+          button.disabled = !available;
+          button.textContent = available ? "Reserve" : "Unavailable";
+          if (available) availableCount += 1;
+        } catch {
+          button.disabled = true;
+          button.textContent = "Unavailable";
+        }
+      }
+      http://localhost:3000      http://localhost:3000      submitButton.disabled = false;
+      submitButton.textContent = "Check availability";
+      toast.textContent = availableCount
+        ? `${availableCount} room type${availableCount === 1 ? "" : "s"} available for ${guests} from ${checkin.value} to ${checkout.value}`
+        : `No rooms are available for ${guests} from ${checkin.value} to ${checkout.value}`;
       toast.classList.add("show");
       window.setTimeout(() => toast.classList.remove("show"), 3200);
     });
@@ -1280,6 +1477,24 @@
     const paymentReference = document.getElementById("paymentReference");
     let selectedRoom = null;
     let selectedPayment = "M-Pesa";
+
+    function setPaymentFields() {
+      const isMpesa = selectedPayment === "M-Pesa";
+      const isCard = selectedPayment === "Card";
+      paymentReference.disabled = isCard;
+      paymentReference.required = isMpesa;
+      paymentReference.value = isCard ? "" : paymentReference.value;
+      paymentReference.placeholder = isMpesa
+        ? "M-Pesa phone number"
+        : isCard
+          ? "Card details are entered securely by Stripe"
+          : "Optional reference";
+      document.querySelector(".booking-confirm").textContent = isCard
+        ? "Continue to secure card payment"
+        : isMpesa
+          ? "Send M-Pesa prompt"
+          : "Submit reservation";
+    }
 
     const formatBookingDate = value => value
       ? new Date(value + "T00:00:00").toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })
@@ -1306,12 +1521,24 @@
       document.getElementById("bookingTotal").textContent = `KES ${total.toLocaleString("en-KE")}`;
     }
 
-    function openBooking(button) {
+    async function openBooking(button) {
       selectedRoom = {
         name: button.dataset.room,
         price: Number(button.dataset.price),
         capacity: Number(button.dataset.capacity),
       };
+
+      try {
+        const response = await fetch(`/api/reservations/availability?room=${encodeURIComponent(selectedRoom.name)}&checkIn=${encodeURIComponent(checkin.value)}&checkOut=${encodeURIComponent(checkout.value)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Availability could not be checked.");
+        if (!result.available) throw new Error("This room is unavailable for the selected dates.");
+      } catch (error) {
+        toast.textContent = error.message;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 3200);
+        return;
+      }
 
       const requestedGuests = Number(document.getElementById("guests").value.charAt(0)) || 1;
       bookingGuests.innerHTML = "";
@@ -1351,29 +1578,23 @@
         document.querySelectorAll(".payment-option").forEach(option => option.classList.remove("active"));
         button.classList.add("active");
         selectedPayment = button.dataset.payment;
-        if (selectedPayment === "M-Pesa") {
-          paymentReference.placeholder = "M-Pesa phone number";
-        } else if (selectedPayment === "Card") {
-          paymentReference.placeholder = "Card payment reference";
-        } else {
-          paymentReference.placeholder = "Optional reference";
-        }
+        setPaymentFields();
       });
     });
+
+    setPaymentFields();
 
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && bookingOverlay.classList.contains("open")) closeBooking();
     });
 
-    roomBookingForm.addEventListener("submit", event => {
+    roomBookingForm.addEventListener("submit", async event => {
       event.preventDefault();
       if (!selectedRoom) return;
 
       const nights = nightsBetween(checkin.value, checkout.value);
       const total = selectedRoom.price * nights;
-      const reservationNumber = `ZP-${Date.now().toString().slice(-6)}`;
       const reservation = {
-        number: reservationNumber,
         room: selectedRoom.name,
         checkin: checkin.value,
         checkout: checkout.value,
@@ -1383,20 +1604,81 @@
         phone: document.getElementById("bookingPhone").value.trim(),
         payment: selectedPayment,
         reference: paymentReference.value.trim(),
-        nights,
-        total,
-        createdAt: new Date().toISOString(),
+      };
+      try {
+        const response = await fetch("/api/reservations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            room: reservation.room,
+            checkIn: reservation.checkin,
+            checkOut: reservation.checkout,
+            guests: reservation.guests,
+            name: reservation.name,
+            email: reservation.email,
+            phone: reservation.phone,
+            payment: reservation.payment,
+            reference: reservation.reference
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "The reservation could not be submitted.");
+        const saved = result.reservation;
+        if (result.payment?.checkoutUrl) {
+          window.location.assign(result.payment.checkoutUrl);
+          return;
+        }
+        closeBooking();
+        roomBookingForm.reset();
+        setPaymentFields();
+        toast.textContent = result.payment?.provider === "mpesa"
+          ? `M-Pesa prompt sent for reservation ${saved.id}. Confirm it on your phone; your stay will be confirmed after payment.`
+          : `Reservation ${saved.id} received for ${reservation.name} · ${saved.room} · KES ${saved.total.toLocaleString("en-KE")} · Pending confirmation`;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 5000);
+        if (result.payment?.provider === "mpesa") pollPaymentStatus(saved.id);
+      } catch (error) {
+        toast.textContent = error.message;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 5000);
+      }
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const submitButton = event.submitter;
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending...";
+
+      const payload = {
+        name: document.getElementById("contactName").value.trim(),
+        email: document.getElementById("contactEmail").value.trim(),
+        phone: document.getElementById("contactPhone").value.trim(),
+        subject: document.getElementById("contactSubject").value,
+        message: document.getElementById("contactMessage").value.trim()
       };
 
-      const reservations = JSON.parse(localStorage.getItem("zeroPlusReservations") || "[]");
-      reservations.push(reservation);
-      localStorage.setItem("zeroPlusReservations", JSON.stringify(reservations));
+      try {
+        const response = await fetch("/api/inquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Your inquiry could not be sent.");
 
-      closeBooking();
-      roomBookingForm.reset();
-      toast.textContent = `Reservation ${reservationNumber} confirmed for ${reservation.name} · ${selectedRoom.name} · KES ${total.toLocaleString("en-KE")}`;
-      toast.classList.add("show");
-      window.setTimeout(() => toast.classList.remove("show"), 5000);
+        event.target.reset();
+        toast.textContent = `Inquiry ${result.inquiry.id} sent. Our team will contact you soon.`;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 5000);
+      } catch (error) {
+        toast.textContent = error.message;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 5000);
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Send inquiry";
+      }
     });
 
     document.querySelectorAll(".menu-tab").forEach(tab => {
@@ -1495,7 +1777,7 @@
     document.getElementById("cartClose").addEventListener("click", closeCart);
     cartOverlay.addEventListener("click", closeCart);
 
-    document.getElementById("orderForm").addEventListener("submit", event => {
+    document.getElementById("orderForm").addEventListener("submit", async event => {
       event.preventDefault();
 
       if (cart.length === 0) {
@@ -1508,18 +1790,72 @@
       const guestName = document.getElementById("orderName").value.trim();
       const location = document.getElementById("roomNumber").value.trim();
       const deliveryTime = document.getElementById("deliveryTime").value;
-      const orderNumber = `ZP-${Date.now().toString().slice(-6)}`;
-
-      toast.textContent = `Order ${orderNumber} confirmed for ${guestName} · ${location} · ${deliveryTime}`;
-      toast.classList.add("show");
-      cart.splice(0, cart.length);
-      updateCart();
-      event.target.reset();
-      closeCart();
-      window.setTimeout(() => toast.classList.remove("show"), 4200);
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            guestName,
+            location,
+            deliveryTime,
+            items: cart.map(item => ({ name: item.name, quantity: item.quantity }))
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "The order could not be submitted.");
+        const saved = result.order;
+        toast.textContent = `Order ${saved.id} received for ${guestName} · ${location} · KES ${saved.total.toLocaleString("en-KE")} · Pending confirmation`;
+        toast.classList.add("show");
+        cart.splice(0, cart.length);
+        updateCart();
+        event.target.reset();
+        closeCart();
+        window.setTimeout(() => toast.classList.remove("show"), 4200);
+      } catch (error) {
+        toast.textContent = error.message;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 4200);
+      }
     });
 
     updateCart();
+
+    async function pollPaymentStatus(reservationId) {
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        try {
+          const response = await fetch(`/api/reservations/${encodeURIComponent(reservationId)}/payment`);
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Payment status could not be checked.");
+          if (result.paymentStatus === "paid") {
+            toast.textContent = `Payment received. Reservation ${reservationId} is confirmed.`;
+            toast.classList.add("show");
+            window.setTimeout(() => toast.classList.remove("show"), 5000);
+            return;
+          }
+          if (result.paymentStatus === "failed" || result.paymentStatus === "cancelled") {
+            toast.textContent = `Payment was not completed for reservation ${reservationId}. You can submit a new reservation.`;
+            toast.classList.add("show");
+            window.setTimeout(() => toast.classList.remove("show"), 5000);
+            return;
+          }
+        } catch (error) {
+          console.error(error);
+        }
+        await new Promise(resolve => window.setTimeout(resolve, 2000));
+      }
+    }
+
+    const paymentQuery = new URLSearchParams(window.location.search);
+    const paymentReservationId = paymentQuery.get("reservation");
+    if (paymentReservationId && paymentQuery.get("payment") === "success") {
+      toast.textContent = "Payment received. Checking reservation confirmation...";
+      toast.classList.add("show");
+      pollPaymentStatus(paymentReservationId);
+    } else if (paymentReservationId && paymentQuery.get("payment") === "cancelled") {
+      toast.textContent = `Card payment was cancelled for reservation ${paymentReservationId}.`;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 5000);
+    }
   </script>
 </body>
 </html>

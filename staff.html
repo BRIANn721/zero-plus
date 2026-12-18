@@ -166,6 +166,8 @@
               <button class="button button-danger" data-logout type="button">Sign out</button>
             </div>
             <div class="section"><h2 class="section-title">Access requests</h2><div class="list" id="accessRequestList"></div></div>
+            <div class="section"><h2 class="section-title">Room reservations</h2><div class="list" id="reservationList"></div></div>
+            <div class="section"><h2 class="section-title">Food and drink orders</h2><div class="list" id="orderList"></div></div>
             <div class="section">
               <h2 class="section-title">Monthly attendance report</h2>
               <div class="toolbar">
@@ -431,17 +433,21 @@
           timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit"
         }).format(new Date()).slice(0, 7);
         $("attendanceMonth").value = month;
-        const [requestResult, attendanceResult, report, shiftResult] = await Promise.all([
+        const [requestResult, attendanceResult, report, shiftResult, reservationResult, orderResult] = await Promise.all([
           api("/api/manager/access-requests"),
           api("/api/attendance"),
           api(`/api/manager/reports?month=${encodeURIComponent(month)}`),
-          api("/api/shifts")
+          api("/api/shifts"),
+          api("/api/manager/reservations"),
+          api("/api/manager/orders")
         ]);
         lastReport = report;
         renderRequests(requestResult.requests);
         renderManagerAttendance(attendanceResult.attendance);
         renderReport(report);
         renderShifts(shiftResult.shifts);
+        renderReservations(reservationResult.reservations);
+        renderOrders(orderResult.orders);
         populateStaffOptions(report.staff);
       } catch (error) {
         displayError($("pageError"), error);
@@ -474,6 +480,124 @@
             try {
               await api(`/api/manager/access-requests/${encodeURIComponent(request.employeeId)}`, {
                 method: "POST", body: { status }
+              });
+              await renderManager();
+            } catch (error) {
+              button.disabled = false;
+              displayError($("pageError"), error);
+            }
+          });
+          actions.appendChild(button);
+        });
+        row.append(info, actions);
+        container.appendChild(row);
+      });
+    }
+
+    function renderOrders(orders) {
+      const container = $("orderList");
+      container.replaceChildren();
+      if (!orders.length) return showEmpty(container, "No food or drink orders have been submitted.");
+      orders.forEach(order => {
+        const row = document.createElement("div");
+        row.className = "request-row";
+        const info = document.createElement("div");
+        info.className = "request-info";
+        const name = document.createElement("strong");
+        name.textContent = `${order.guestName} · ${order.id}`;
+        const detail = document.createElement("span");
+        detail.textContent = `${order.location} · ${order.deliveryTime} · KES ${order.total.toLocaleString("en-KE")} · ${order.status}`;
+        const items = document.createElement("span");
+        items.textContent = order.items.map(item => `${item.quantity} × ${item.name}`).join(", ");
+        info.append(name, detail, items);
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        const nextStatuses = {
+          pending: ["confirmed", "Confirm"],
+          confirmed: ["preparing", "Start preparing"],
+          preparing: ["ready", "Mark ready"],
+          ready: ["completed", "Complete"]
+        };
+        const next = nextStatuses[order.status];
+        if (next) {
+          const advance = document.createElement("button");
+          advance.type = "button";
+          advance.className = "button";
+          advance.textContent = next[1];
+          advance.addEventListener("click", async () => {
+            advance.disabled = true;
+            try {
+              await api(`/api/manager/orders/${encodeURIComponent(order.id)}/status`, {
+                method: "POST",
+                body: { status: next[0] }
+              });
+              await renderManager();
+            } catch (error) {
+              advance.disabled = false;
+              displayError($("pageError"), error);
+            }
+          });
+          actions.appendChild(advance);
+        }
+        if (order.status !== "completed" && order.status !== "cancelled") {
+          const cancel = document.createElement("button");
+          cancel.type = "button";
+          cancel.className = "button button-danger";
+          cancel.textContent = "Cancel";
+          cancel.addEventListener("click", async () => {
+            cancel.disabled = true;
+            try {
+              await api(`/api/manager/orders/${encodeURIComponent(order.id)}/status`, {
+                method: "POST",
+                body: { status: "cancelled" }
+              });
+              await renderManager();
+            } catch (error) {
+              cancel.disabled = false;
+              displayError($("pageError"), error);
+            }
+          });
+          actions.appendChild(cancel);
+        }
+        row.append(info, actions);
+        container.appendChild(row);
+      });
+    }
+
+    function renderReservations(reservations) {
+      const container = $("reservationList");
+      container.replaceChildren();
+      if (!reservations.length) return showEmpty(container, "No room reservations have been submitted.");
+      reservations.forEach(reservation => {
+        const row = document.createElement("div");
+        row.className = "request-row";
+        const info = document.createElement("div");
+        info.className = "request-info";
+        const name = document.createElement("strong");
+        name.textContent = `${reservation.guestName} · ${reservation.id}`;
+        const detail = document.createElement("span");
+        detail.textContent = `${reservation.room} · ${reservation.checkIn} to ${reservation.checkOut} · ${reservation.guests} guest(s) · KES ${reservation.total.toLocaleString("en-KE")} · ${reservation.status}`;
+        const contact = document.createElement("span");
+        contact.textContent = `${reservation.email} · ${reservation.phone} · ${reservation.paymentMethod} · Payment ${reservation.paymentStatus}`;
+        info.append(name, detail, contact);
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        const statuses = reservation.status === "confirmed"
+          ? [["cancelled", "Cancel", "button-danger"]]
+          : [["confirmed", "Confirm", ""], ["cancelled", "Cancel", "button-danger"]];
+        statuses.forEach(([status, label, extra]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `button ${extra}`;
+          button.textContent = label;
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+              await api(`/api/manager/reservations/${encodeURIComponent(reservation.id)}/status`, {
+                method: "POST",
+                body: { status }
               });
               await renderManager();
             } catch (error) {

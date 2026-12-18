@@ -63,6 +63,44 @@ database.exec(`
     expires_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS auth_sessions_expiry ON auth_sessions(expires_at);
+  CREATE TABLE IF NOT EXISTS reservations (
+    id TEXT PRIMARY KEY,
+    room TEXT NOT NULL,
+    check_in TEXT NOT NULL,
+    check_out TEXT NOT NULL,
+    guests INTEGER NOT NULL,
+    guest_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    payment_method TEXT NOT NULL,
+    payment_reference TEXT,
+    payment_status TEXT NOT NULL,
+    provider TEXT,
+    total INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS reservations_dates ON reservations(room, check_in, check_out);
+  CREATE TABLE IF NOT EXISTS orders (
+    id TEXT PRIMARY KEY,
+    guest_name TEXT NOT NULL,
+    location TEXT NOT NULL,
+    delivery_time TEXT NOT NULL,
+    items TEXT NOT NULL,
+    total INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS inquiries (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT,
+    subject TEXT NOT NULL,
+    message TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
 `);
 
 class SQLiteSessionStore extends session.Store {
@@ -292,11 +330,344 @@ app.get("/sitemap.xml", (req, res) => {
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` +
     `<url><loc>${homeUrl}/</loc></url>` +
+    `<url><loc>${homeUrl}/thika-college/</loc></url>` +
     `</urlset>`
   );
 });
 
+const rooms = {
+  "Zero Studio": { price: 14500, capacity: 2 },
+  "Twin Room": { price: 11800, capacity: 2 },
+  "Garden Suite": { price: 19200, capacity: 4 }
+};
+const menu = {
+  "Zero breakfast toast": 950,
+  "Honey pancakes": 780,
+  "Roasted garden bowl": 1450,
+  "Zero Plus burger": 1650,
+  "Tomato basil pasta": 1250,
+  "Fresh passion cooler": 550,
+  "House red wine": 1800,
+  "Zero gin & tonic": 1200,
+  "Classic whiskey": 1500,
+  "Tusker Lager": 400,
+  "Guinness Stout": 450,
+  "House white wine": 1800,
+  "Smirnoff Red": 1200,
+  "Classic mojito": 1100,
+  "Tequila shot": 1200
+};
+
+function nightsBetween(checkIn, checkOut) {
+  if (!validDate(checkIn) || !validDate(checkOut)) return 0;
+  const nights = (Date.parse(`${checkOut}T00:00:00Z`) - Date.parse(`${checkIn}T00:00:00Z`)) / 86400000;
+  return Number.isInteger(nights) && nights > 0 ? nights : 0;
+}
+
+function reservationAvailable(room, checkIn, checkOut) {
+  if (!rooms[room] || !nightsBetween(checkIn, checkOut) || checkIn < localDate()) return false;
+  const conflict = database.prepare(`
+    SELECT id FROM reservations
+    WHERE room = ? AND status != 'cancelled'
+      AND check_in < ? AND check_out > ?
+    LIMIT 1
+  `).get(room, checkOut, checkIn);
+  return !conflict;
+}
+
+function reservationRow(row) {
+  return {
+    id: row.id,
+    room: row.room,
+    checkIn: row.check_in,
+    checkOut: row.check_out,
+    guests: row.guests,
+    guestName: row.guest_name,
+    email: row.email,
+    phone: row.phone,
+    paymentMethod: row.payment_method,
+    paymentReference: row.payment_reference,
+    paymentStatus: row.payment_status,
+    provider: row.provider,
+    total: row.total,
+    status: row.status,
+    createdAt: row.created_at
+  };
+}
+
+function orderRow(row) {
+  return {
+    id: row.id,
+    guestName: row.guest_name,
+    location: row.location,
+    deliveryTime: row.delivery_time,
+    items: JSON.parse(row.items),
+    total: row.total,
+    status: row.status,
+    createdAt: row.created_at
+  };
+}
+
+async function mpesaStkPush(reservation, phone) {
+  const consumerKey = process.env.MPESA_CONSUMER_KEY;
+  const consumerSecret = process.env.MPESA_CONSUMER_SECRET;
+  const shortcode = process.env.MPESA_SHORTCODE;
+  const passkey = process.env.MPESA_PASSKEY;
+  if (!consumerKey || !consumerSecret || !shortcode || !passkey) {
+    return { error: "M-Pesa is not configured on this server." };
+  }
+  const environment = process.env.MPESA_ENVIRONMENT === "production" ? "production" : "sandbox";
+  const baseUrl = environment === "production"
+    ? "https://api.safaricom.co.ke"
+    : "https://sandbox.safaricom.co.ke";
+  const credentials = Buffer.from(`${consumerKey}:${consumerSecret}`).toString("base64");
+  const tokenResponse = await fetch(`${baseUrl}/oauth/v1/generate?grant_type=client_credentials`, {
+    headers: { Authorization: `Basic ${credentials}` }
+  });
+  if (!tokenResponse.ok) return { error: "M-Pesa authentication failed." };
+  const token = await tokenResponse.json();
+  const timestamp = new Date().toISOString().replace(/[-T:.Z]/g, "").slice(0, 14);
+  const password = Buffer.from(`${shortcode}${passkey}${timestamp}`).toString("base64");
+  const publicUrl = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL;
+  if (!publicUrl) return { error: "PUBLIC_URL is required for M-Pesa callbacks." };
+  const normalizedPhone = phone.replace(/\D/g, "").replace(/^0/, "254");
+  if (!/^254\d{9}$/.test(normalizedPhone)) return { error: "Enter a valid Kenyan M-Pesa phone number." };
+  const pushResponse = await fetch(`${baseUrl}/mpesa/stkpush/v1/processrequest`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token.access_token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      BusinessShortCode: shortcode,
+      Password: password,
+      Timestamp: timestamp,
+      TransactionType: "CustomerPayBillOnline",
+      Amount: reservation.total,
+      PartyA: normalizedPhone,
+      PartyB: shortcode,
+      PhoneNumber: normalizedPhone,
+      CallBackURL: `${new URL(publicUrl).origin}/api/payments/mpesa/callback`,
+      AccountReference: reservation.id,
+      TransactionDesc: "Zero Plus reservation"
+    })
+  });
+  if (!pushResponse.ok) return { error: "M-Pesa could not send the payment prompt." };
+  const push = await pushResponse.json();
+  return push.ResponseCode === "0"
+    ? { provider: "mpesa", checkoutRequestId: push.CheckoutRequestID }
+    : { error: push.errorMessage || "M-Pesa rejected the payment request." };
+}
+
+async function createStripeCheckout(reservation, req) {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  if (!secretKey) return { error: "Card payments are not configured on this server." };
+  const origin = new URL(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || `${req.protocol}://${req.get("host")}`).origin;
+  const body = new URLSearchParams();
+  body.set("mode", "payment");
+  body.set("success_url", `${origin}/?reservation=${encodeURIComponent(reservation.id)}&payment=success`);
+  body.set("cancel_url", `${origin}/?reservation=${encodeURIComponent(reservation.id)}&payment=cancelled`);
+  body.set("client_reference_id", reservation.id);
+  body.set("line_items[0][quantity]", "1");
+  body.set("line_items[0][price_data][currency]", "kes");
+  body.set("line_items[0][price_data][unit_amount]", String(reservation.total * 100));
+  body.set("line_items[0][price_data][product_data][name]", `Zero Plus - ${reservation.room}`);
+  body.set("payment_intent_data[metadata][reservationId]", reservation.id);
+  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body
+  });
+  if (!response.ok) return { error: "Stripe checkout could not be created." };
+  const session = await response.json();
+  return { provider: "stripe", checkoutUrl: session.url, checkoutSessionId: session.id };
+}
+
 app.get("/api/auth/session", sendSession);
+
+app.get("/api/reservations/availability", (req, res) => {
+  const room = typeof req.query.room === "string" ? req.query.room : "";
+  const checkIn = typeof req.query.checkIn === "string" ? req.query.checkIn : "";
+  const checkOut = typeof req.query.checkOut === "string" ? req.query.checkOut : "";
+  res.json({ available: reservationAvailable(room, checkIn, checkOut) });
+});
+
+app.post("/api/reservations", async (req, res, next) => {
+  try {
+    const room = typeof req.body.room === "string" ? req.body.room : "";
+    const checkIn = typeof req.body.checkIn === "string" ? req.body.checkIn : "";
+    const checkOut = typeof req.body.checkOut === "string" ? req.body.checkOut : "";
+    const guests = Number(req.body.guests);
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const phone = typeof req.body.phone === "string" ? req.body.phone.trim() : "";
+    const payment = typeof req.body.payment === "string" ? req.body.payment : "";
+    const reference = typeof req.body.reference === "string" ? req.body.reference.trim() : "";
+    if (!reservationAvailable(room, checkIn, checkOut)) {
+      return res.status(409).json({ error: "This room is unavailable for the selected dates." });
+    }
+    if (!Number.isInteger(guests) || guests < 1 || guests > rooms[room].capacity) {
+      return res.status(400).json({ error: "Choose a valid number of guests." });
+    }
+    if (name.length < 2 || name.length > 80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 7 || phone.length > 24) {
+      return res.status(400).json({ error: "Enter valid guest name, email, and phone details." });
+    }
+    if (!["M-Pesa", "Card", "Pay at hotel"].includes(payment)) {
+      return res.status(400).json({ error: "Choose a valid payment method." });
+    }
+    if (payment === "M-Pesa" && !reference) {
+      return res.status(400).json({ error: "Enter the M-Pesa phone number." });
+    }
+
+    const nights = nightsBetween(checkIn, checkOut);
+    const total = rooms[room].price * nights;
+    const id = `ZP-${randomBytes(5).toString("hex").toUpperCase()}`;
+    const paymentStatus = payment === "Pay at hotel" ? "pay_at_hotel" : "pending";
+    const provider = payment === "M-Pesa" ? "mpesa" : payment === "Card" ? "stripe" : null;
+    database.prepare(`
+      INSERT INTO reservations(
+        id, room, check_in, check_out, guests, guest_name, email, phone,
+        payment_method, payment_reference, payment_status, provider, total, status, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+    `).run(id, room, checkIn, checkOut, guests, name, email, phone, payment,
+      reference || null, paymentStatus, provider, total, new Date().toISOString());
+    const reservation = reservationRow(database.prepare("SELECT * FROM reservations WHERE id = ?").get(id));
+
+    let paymentResult = {};
+    if (payment === "M-Pesa") paymentResult = await mpesaStkPush(reservation, reference);
+    if (payment === "Card") paymentResult = await createStripeCheckout(reservation, req);
+    if (paymentResult.error) {
+      database.prepare("UPDATE reservations SET payment_status = 'failed' WHERE id = ?").run(id);
+      return res.status(503).json({ error: paymentResult.error });
+    }
+    if (paymentResult.checkoutRequestId) {
+      database.prepare("UPDATE reservations SET payment_reference = ? WHERE id = ?")
+        .run(paymentResult.checkoutRequestId, id);
+    }
+    if (paymentResult.checkoutSessionId) {
+      database.prepare("UPDATE reservations SET payment_reference = ? WHERE id = ?")
+        .run(paymentResult.checkoutSessionId, id);
+    }
+    if (paymentResult.provider) reservation.provider = paymentResult.provider;
+    res.status(201).json({ reservation, payment: paymentResult });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/api/reservations/:id/payment", async (req, res, next) => {
+  try {
+  const row = database.prepare("SELECT * FROM reservations WHERE id = ?").get(req.params.id);
+  if (!row) return res.status(404).json({ error: "Reservation not found." });
+  if (row.provider === "stripe" && row.payment_status === "pending" && row.payment_reference && process.env.STRIPE_SECRET_KEY) {
+    const response = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(row.payment_reference)}`, {
+      headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` }
+    });
+    if (response.ok) {
+      const session = await response.json();
+      if (session.payment_status === "paid") {
+        database.prepare("UPDATE reservations SET payment_status = 'paid', status = 'confirmed' WHERE id = ?").run(row.id);
+        return res.json({ paymentStatus: "paid", status: "confirmed" });
+      }
+      if (session.status === "expired") {
+        database.prepare("UPDATE reservations SET payment_status = 'cancelled' WHERE id = ?").run(row.id);
+        return res.json({ paymentStatus: "cancelled", status: row.status });
+      }
+    }
+  }
+  res.json({ paymentStatus: row.payment_status, status: row.status });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/payments/mpesa/callback", (req, res) => {
+  const callbackToken = process.env.MPESA_CALLBACK_TOKEN;
+  if (callbackToken && req.get("x-callback-token") !== callbackToken) {
+    return res.status(401).json({ error: "Invalid callback token." });
+  }
+  const body = req.body || {};
+  const callback = body.Body && body.Body.stkCallback;
+  if (!callback) return res.status(400).json({ error: "Invalid M-Pesa callback." });
+  const row = database.prepare(
+    "SELECT * FROM reservations WHERE payment_reference = ?"
+  ).get(callback.CheckoutRequestID);
+  if (!row) return res.status(404).json({ error: "Reservation not found." });
+  if (callback.ResultCode === 0) {
+    database.prepare("UPDATE reservations SET payment_status = 'paid', status = 'confirmed' WHERE id = ?").run(row.id);
+  } else {
+    database.prepare("UPDATE reservations SET payment_status = 'failed' WHERE id = ?").run(row.id);
+  }
+  res.json({ ResultCode: 0, ResultDesc: "Accepted" });
+});
+
+app.post("/api/inquiries", (req, res, next) => {
+  try {
+    const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const phone = typeof req.body.phone === "string" ? req.body.phone.trim() : "";
+    const subject = typeof req.body.subject === "string" ? req.body.subject.trim() : "";
+    const message = typeof req.body.message === "string" ? req.body.message.trim() : "";
+
+    if (name.length < 2 || name.length > 80) return res.status(400).json({ error: "Enter a valid name." });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
+      return res.status(400).json({ error: "Enter a valid email address." });
+    }
+    if (phone && (phone.length < 7 || phone.length > 24)) {
+      return res.status(400).json({ error: "Enter a valid phone number." });
+    }
+    if (subject.length < 2 || subject.length > 120) return res.status(400).json({ error: "Enter a subject." });
+    if (message.length < 10 || message.length > 2000) {
+      return res.status(400).json({ error: "Your message must be between 10 and 2000 characters." });
+    }
+
+    const id = `INQ-${randomBytes(5).toString("hex").toUpperCase()}`;
+    database.prepare(`
+      INSERT INTO inquiries(id, name, email, phone, subject, message, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'new', ?)
+    `).run(id, name, email, phone || null, subject, message, new Date().toISOString());
+    res.status(201).json({ inquiry: { id, name, email, subject, status: "new" } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/orders", (req, res, next) => {
+  try {
+    const guestName = typeof req.body.guestName === "string" ? req.body.guestName.trim() : "";
+    const location = typeof req.body.location === "string" ? req.body.location.trim() : "";
+    const deliveryTime = typeof req.body.deliveryTime === "string" ? req.body.deliveryTime : "";
+    const items = Array.isArray(req.body.items) ? req.body.items : [];
+    if (guestName.length < 2 || guestName.length > 80 || location.length < 1 || location.length > 80) {
+      return res.status(400).json({ error: "Enter valid guest and room details." });
+    }
+    if (!["Now", "In 30 minutes", "In 1 hour"].includes(deliveryTime)) {
+      return res.status(400).json({ error: "Choose a valid delivery time." });
+    }
+    const normalized = [];
+    for (const item of items) {
+      if (!item || typeof item.name !== "string") continue;
+      const quantity = Number(item.quantity);
+      if (!menu[item.name] || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+        return res.status(400).json({ error: "The order contains an invalid item." });
+      }
+      normalized.push({ name: item.name, quantity, price: menu[item.name] });
+    }
+    if (!normalized.length) return res.status(400).json({ error: "Add at least one item." });
+    const total = normalized.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const id = `ORD-${randomBytes(5).toString("hex").toUpperCase()}`;
+    database.prepare(`
+      INSERT INTO orders(id, guest_name, location, delivery_time, items, total, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+    `).run(id, guestName, location, deliveryTime, JSON.stringify(normalized), total, new Date().toISOString());
+    res.status(201).json({ order: orderRow(database.prepare("SELECT * FROM orders WHERE id = ?").get(id)) });
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.post("/api/auth/request-access", requestLimiter, async (req, res, next) => {
   try {
@@ -558,11 +929,57 @@ app.delete("/api/manager/shifts/:id", requireRole("manager"), requireCsrf, (req,
   res.status(204).end();
 });
 
+app.get("/api/manager/reservations", requireRole("manager"), (req, res) => {
+  const reservations = database.prepare(
+    "SELECT * FROM reservations ORDER BY created_at DESC LIMIT 1000"
+  ).all().map(reservationRow);
+  res.json({ reservations });
+});
+
+app.post("/api/manager/reservations/:id/status", requireRole("manager"), requireCsrf, (req, res) => {
+  const status = req.body.status;
+  if (!["pending", "confirmed", "completed", "cancelled"].includes(status)) {
+    return res.status(400).json({ error: "Choose a valid reservation status." });
+  }
+  const result = database.prepare(
+    "UPDATE reservations SET status = ? WHERE id = ?"
+  ).run(status, req.params.id);
+  if (!result.changes) return res.status(404).json({ error: "Reservation not found." });
+  res.json({ id: req.params.id, status });
+});
+
+app.get("/api/manager/orders", requireRole("manager"), (req, res) => {
+  const orders = database.prepare(
+    "SELECT * FROM orders ORDER BY created_at DESC LIMIT 1000"
+  ).all().map(orderRow);
+  res.json({ orders });
+});
+
+app.post("/api/manager/orders/:id/status", requireRole("manager"), requireCsrf, (req, res) => {
+  const status = req.body.status;
+  if (!["pending", "confirmed", "preparing", "ready", "completed", "cancelled"].includes(status)) {
+    return res.status(400).json({ error: "Choose a valid order status." });
+  }
+  const result = database.prepare("UPDATE orders SET status = ? WHERE id = ?")
+    .run(status, req.params.id);
+  if (!result.changes) return res.status(404).json({ error: "Order not found." });
+  res.json({ id: req.params.id, status });
+});
+
 app.get("/", (req, res) => res.sendFile(path.join(root, "index.html")));
 app.get("/index.html", (req, res) => res.sendFile(path.join(root, "index.html")));
 app.get("/staff.html", (req, res) => {
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   res.sendFile(path.join(root, "staff.html"));
+});
+app.get(["/about.html", "/faq.html", "/terms.html", "/privacy.html", "/information.css"], (req, res, next) => {
+  const fileName = path.basename(req.path);
+  res.sendFile(path.join(root, fileName), error => {
+    if (error) next(error);
+  });
+});
+app.get(["/thika-college", "/thika-college/", "/thika-college/index.html"], (req, res) => {
+  res.sendFile(path.join(root, "thika-college", "index.html"));
 });
 
 const allowedImages = new Set([
