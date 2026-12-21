@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://briann721.github.io/zero-plus/sitemap.xml
